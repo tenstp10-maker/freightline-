@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Freightline: a supply chain management training game. Move freight by air, ocean, rail and truck.">
+<meta name="theme-color" content="#1f5fd1">
+<title>Freightline: Global Supply Chain Management Game</title>
+<meta name="claude:search" content="Freightline is a turn-based supply chain management training game. Players book weekly freight orders by air, ocean, rail and truck, handle disruption cards, lease distribution centres and are graded on a five-part scorecard. It looks like a clean mobile logistics dashboard with a world map of shipping lanes. Similar to a logistics tycoon or business simulation.">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#14213a;--muted:#5c6880;--line:#dde3ec;--accent:#1f5fd1;--accent-ink:#fff;--pos:#1a8f4c;--neg:#c8372d;--warn:#b86e00;--warn-bg:#fff3dc;
+--air:#d9465f;--ocean:#1f7ad1;--rail:#7a52c7;--truck:#e08a00;--sea:#dbe7f3;--land:#f7f8fa;--landline:#c9d3e0;--shadow:0 1px 2px rgba(20,33,58,.06),0 2px 8px rgba(20,33,58,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1522;--card:#18212f;--ink:#e8edf5;--muted:#9aa6ba;--line:#2a3547;--accent:#4c8dff;--pos:#3cc47a;--neg:#ff6b5e;--warn:#ffb347;--warn-bg:#3a2c12;--air:#ff6b84;--ocean:#4ea3ff;--rail:#a985ff;--truck:#ffad33;--sea:#13233a;--land:#223047;--landline:#33425a;--shadow:none}}
+:root[data-theme=dark]{--bg:#0e1522;--card:#18212f;--ink:#e8edf5;--muted:#9aa6ba;--line:#2a3547;--accent:#4c8dff;--pos:#3cc47a;--neg:#ff6b5e;--warn:#ffb347;--warn-bg:#3a2c12;--air:#ff6b84;--ocean:#4ea3ff;--rail:#a985ff;--truck:#ffad33;--sea:#13233a;--land:#223047;--landline:#33425a;--shadow:none}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}h1,h2,h3,h4{margin:0}h3{font-size:19px;margin:0 0 6px}h4{margin:14px 0 6px;font-size:15px}p{margin:6px 0}
+.muted{color:var(--muted)}.small{font-size:13px}.num{font-variant-numeric:tabular-nums}.pos{color:var(--pos)}.neg{color:var(--neg)}.warn-t{color:var(--warn)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.gap{gap:8px;justify-content:flex-start}.wrap{flex-wrap:wrap}
+main{max-width:880px;margin:0 auto;padding:12px}
+.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 4px 8px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;box-shadow:var(--shadow)}
+button.card{cursor:pointer}button.card:active{transform:scale(.995)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.grid .card{margin:0}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;min-height:40px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.danger{color:var(--neg)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.full{width:100%;margin-top:10px}
+.link{background:none;border:0;color:var(--accent);font-weight:600;padding:4px 0;cursor:pointer}
+.icon{background:none;border:0;padding:6px;cursor:pointer;color:var(--muted)}
+.chip{display:inline-block;font-size:12px;padding:3px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:2px 4px 2px 0}
+.chip.warn{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--neg);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.logo{width:34px;height:34px;flex:none}.brand{display:flex;align-items:center;gap:8px}.brand b{font-size:16px}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hstats{display:flex;gap:14px;align-items:center}.hstats>div{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.hstats b{font-size:16px;font-variant-numeric:tabular-nums}
+@media (max-width:420px){header .brand .small{display:none}.hstats{gap:10px}}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;border:0;background:none;padding:12px 2px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-top:3px solid transparent}
+.tabs button.on{color:var(--accent);border-top-color:var(--accent)}
+.endbar{position:fixed;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom));z-index:6;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.endbar .btn{min-width:160px}
+.order .cls{font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px;background:var(--bg)}
+.cls-elec{color:#1f5fd1}.cls-pharma{color:#c8372d}.cls-produce{color:#1a8f4c}.cls-auto{color:#6b4fb8}.cls-apparel{color:#b0457a}.cls-raw{color:#7a6a4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cls-elec{color:#7fb0ff}:root:not([data-theme=light]) .cls-pharma{color:#ff8a80}:root:not([data-theme=light]) .cls-produce{color:#62d68f}:root:not([data-theme=light]) .cls-auto{color:#b9a3ff}:root:not([data-theme=light]) .cls-apparel{color:#ff9ac6}:root:not([data-theme=light]) .cls-raw{color:#d2c2a0}}
+:root[data-theme=dark] .cls-elec{color:#7fb0ff}:root[data-theme=dark] .cls-pharma{color:#ff8a80}:root[data-theme=dark] .cls-produce{color:#62d68f}:root[data-theme=dark] .cls-auto{color:#b9a3ff}:root[data-theme=dark] .cls-apparel{color:#ff9ac6}:root[data-theme=dark] .cls-raw{color:#d2c2a0}
+.route{font-size:16px;margin:6px 0}
+.coach{background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:12px 14px;margin-bottom:10px}.coach p{margin:4px 0}.coach .link{color:#fff;text-decoration:underline}
+.alerts{margin-bottom:4px}
+.fc-row{display:grid;grid-template-columns:62px 1fr 64px;align-items:center;gap:8px;margin:6px 0}
+.fc-bar{position:relative;height:12px;background:var(--bg);border-radius:6px}.fc-bar .band{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 28%,transparent);border-radius:6px}.fc-bar .mid{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1.5px;background:var(--accent);border-radius:2px}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,16,28,.45);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;z-index:21;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;-webkit-overflow-scrolling:touch}
+.sheet .x{position:sticky;top:-6px;float:right;border:0;background:var(--card);border-radius:50%;width:34px;height:34px;font-size:22px;line-height:30px;cursor:pointer;z-index:2;box-shadow:var(--shadow)}
+.facts,.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.facts>div,.stats>div{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-width:0}
+.stats>div{background:var(--bg);border:0}
+.opt.dis{opacity:.7}.why{margin-top:8px;font-size:13px;color:var(--neg);font-weight:600}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0}.code{font-weight:700;font-size:12px;letter-spacing:.03em}
+.leg{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:5px;padding:2px 6px}
+.tags{margin-top:4px}
+.toggle{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0 10px;cursor:pointer}.toggle input{width:20px;height:20px;margin-top:2px;flex:none}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}.form label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;width:100%}
+.seed input{margin-top:8px;max-width:200px}
+.bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin:6px 0}.bar span{display:block;height:100%;border-radius:4px}
+.cap{display:grid;grid-template-columns:52px 1fr 92px;gap:8px;align-items:center}.cap .num{text-align:right}
+.stars{color:var(--line);font-size:18px;letter-spacing:1px}.star.on{color:#f2b100}.star.half{background:linear-gradient(90deg,#f2b100 50%,var(--line) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.stepper .btn{width:44px;font-size:20px;padding:4px}
+.kpi{margin:6px 0 10px}.scorebig{display:flex;flex-direction:column;align-items:center;padding:14px}.scorebig b{font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
+.list>div{padding:6px 0;border-bottom:1px solid var(--line)}.list>div:last-child{border:0}.log{max-height:320px;overflow:auto}
+.spark{width:100%;height:80px}
+.timeline{list-style:none;padding:0;margin:10px 0;border-left:2px solid var(--line)}.timeline li{position:relative;padding:4px 0 10px 14px}.timeline li:before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.timeline li.done:before{background:var(--pos);border-color:var(--pos)}.timeline li.now:before{background:var(--accent);border-color:var(--accent)}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(10,16,28,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+@media (min-width:640px){.modal{align-items:center}}
+.mcard{background:var(--bg);border-radius:18px;padding:18px 16px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.choice{display:flex;flex-direction:column;gap:4px;border:2px solid var(--line)}.choice:hover{border-color:var(--accent)}
+.rv{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:10px;margin:8px 0}
+.grade{width:40px;height:40px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;background:var(--muted)}
+.gA{background:var(--pos)}.gB{background:#4f9d2f}.gC{background:var(--warn)}.gD,.gF{background:var(--neg)}
+.help{padding-left:20px}.help li{margin:6px 0}
+.toast.top{top:calc(12px + env(safe-area-inset-top));bottom:auto}.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:40;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;max-width:min(92vw,520px);font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:8px}.seg button{flex:1;border:0;background:none;padding:7px 4px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}.seg button.on{background:var(--accent);color:#fff}
+.map{background:var(--sea);border:1px solid var(--line);border-radius:14px;overflow:auto hidden;-webkit-overflow-scrolling:touch}.map svg{display:block;width:100%;height:auto;max-height:72vh;touch-action:pan-x pan-y}
+@media (max-width:640px){.map-world svg{width:820px;max-height:none}}
+.sea{fill:var(--sea)}.land{fill:var(--land);stroke:var(--landline);stroke-width:1}
+.lane{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.land{vector-effect:non-scaling-stroke}.lane.ocean{stroke:var(--ocean);stroke-opacity:.22;stroke-width:1.4;stroke-dasharray:4 4}.lane.rail{stroke:var(--rail);stroke-opacity:.35;stroke-width:1.6}
+.lane.used{stroke-opacity:.8}.lane.air{stroke:var(--air);stroke-width:1.4;stroke-dasharray:2 3}.lane.truck{stroke:var(--truck);stroke-width:1.8}
+.mm{fill:var(--truck)}
+.node text{font-size:9px;font-weight:700;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--sea);stroke-width:3px}
+.node .hit,.ship .hit{fill:transparent;cursor:pointer}.node rect{fill:#e08a00}.node.cust path{fill:var(--accent)}.node.hub circle:not(.hit):not(.dcring){fill:var(--muted)}
+.dcring{fill:none;stroke:var(--pos);stroke-width:2}
+.ship .dot{stroke:#fff;stroke-width:1.2}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 2px;font-size:12px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend i.sq{border-radius:2px;background:#e08a00}.legend i.dia{background:var(--accent);transform:rotate(45deg);border-radius:1px}.legend i.ring{border:2px solid var(--pos);background:none}
+.start{max-width:720px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 14px 40px}.brand.big{margin:10px 0 16px}.brand.big .logo{width:52px;height:52px}.brand.big h1{font-size:28px}
+.cont{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--accent)}
+.scn-h{display:flex;gap:10px;align-items:center}.scn-h .num{width:30px;height:30px;flex:none;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.foot{margin-top:18px}
+.shiprow .small{margin-top:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Freightline needs JavaScript to run.</noscript>
+<script id="engine">
+/* Freightline engine: pure game logic, no DOM. Exposes window.FL (or global FL). */
+(function (G) {
+'use strict';
+
+// ---------- World ----------
+const NODES = {
+  SZX: { n: 'Shenzhen', c: 'China', lat: 22.54, lon: 114.06, land: 'CN', reg: 'AS', caps: ['factory', 'port', 'air'] },
+  CKG: { n: 'Chongqing', c: 'China', lat: 29.56, lon: 106.55, land: 'CN', reg: 'AS', caps: ['rail'] },
+  SGN: { n: 'Ho Chi Minh City', c: 'Vietnam', lat: 10.82, lon: 106.63, land: 'VN', reg: 'AS', caps: ['factory', 'port', 'air'] },
+  PNQ: { n: 'Pune', c: 'India', lat: 18.52, lon: 73.86, land: 'IN', reg: 'AS', caps: ['factory'] },
+  MUM: { n: 'Mumbai', c: 'India', lat: 19.0, lon: 72.9, land: 'IN', reg: 'AS', caps: ['port', 'air'] },
+  MTY: { n: 'Monterrey', c: 'Mexico', lat: 25.69, lon: -100.32, land: 'NA', reg: 'NA', caps: ['factory', 'air', 'rail'] },
+  MZO: { n: 'Manzanillo', c: 'Mexico', lat: 19.05, lon: -104.32, land: 'NA', reg: 'NA', caps: ['port'] },
+  LAX: { n: 'Los Angeles', c: 'USA', lat: 33.74, lon: -118.27, land: 'NA', reg: 'NA', caps: ['port', 'rail'] },
+  KCK: { n: 'Kansas City', c: 'USA', lat: 39.1, lon: -94.58, land: 'NA', reg: 'NA', caps: ['rail', 'dc'] },
+  MEM: { n: 'Memphis', c: 'USA', lat: 35.04, lon: -89.98, land: 'NA', reg: 'NA', caps: ['air'] },
+  CHI: { n: 'Chicago', c: 'USA', lat: 41.88, lon: -87.63, land: 'NA', reg: 'NA', caps: ['customer', 'rail'], cust: 'Lakeshore Motors car plant' },
+  NYC: { n: 'New York', c: 'USA', lat: 40.68, lon: -74.04, land: 'NA', reg: 'NA', caps: ['customer', 'port'], cust: 'Hudson retail and hospitals' },
+  DAL: { n: 'Dallas', c: 'USA', lat: 32.78, lon: -96.8, land: 'NA', reg: 'NA', caps: ['customer'], cust: 'Lone Star grocers and assembly plant' },
+  BHZ: { n: 'Belo Horizonte', c: 'Brazil', lat: -19.92, lon: -43.94, land: 'BR', reg: 'BR', caps: ['factory'] },
+  SSZ: { n: 'Santos', c: 'Brazil', lat: -23.96, lon: -46.33, land: 'BR', reg: 'BR', caps: ['port'] },
+  SAO: { n: 'São Paulo', c: 'Brazil', lat: -23.55, lon: -46.63, land: 'BR', reg: 'BR', caps: ['customer', 'air', 'dc'], cust: 'Paulista hospitals and retail' },
+  RTM: { n: 'Rotterdam', c: 'Netherlands', lat: 51.95, lon: 4.14, land: 'EU', reg: 'EU', caps: ['port', 'rail'] },
+  DUI: { n: 'Duisburg', c: 'Germany', lat: 51.43, lon: 6.76, land: 'EU', reg: 'EU', caps: ['rail', 'dc'] },
+  FRA: { n: 'Frankfurt', c: 'Germany', lat: 50.04, lon: 8.56, land: 'EU', reg: 'EU', caps: ['air'] },
+  BER: { n: 'Berlin', c: 'Germany', lat: 52.52, lon: 13.4, land: 'EU', reg: 'EU', caps: ['customer'], cust: 'Spree retail chain' },
+  PAR: { n: 'Paris', c: 'France', lat: 48.86, lon: 2.35, land: 'EU', reg: 'EU', caps: ['customer'], cust: 'Seine hospitals and grocers' },
+};
+const REGIONS = { EU: 'Europe', NA: 'North America', BR: 'Brazil', AS: 'Asia' };
+const DCS = { EU: 'DUI', NA: 'KCK', BR: 'SAO' };
+
+// Carriers. Jet Stream and Mile Markers Freight are the featured carriers; the other two are invented.
+const MODES = {
+  air:   { n: 'Air',   carrier: 'Jet Stream',           rate: 0.42,  hand: 250, speed: 9000, fixed: 1.0, co2: 0.60,  risk: 0.05, dmin: 1, dmax: 2, cap: 150 },
+  ocean: { n: 'Ocean', carrier: 'Bluewake Shipping',    rate: 0.008, hand: 60,  speed: 620,  fixed: 4.0, co2: 0.010, risk: 0.20, dmin: 3, dmax: 8, cap: 1500 },
+  rail:  { n: 'Rail',  carrier: 'Ironline Rail',        rate: 0.035, hand: 40,  speed: 850,  fixed: 1.5, co2: 0.025, risk: 0.15, dmin: 2, dmax: 5, cap: 300 },
+  truck: { n: 'Truck', carrier: 'Mile Markers Freight', rate: 0.11,  hand: 15,  speed: 650,  fixed: 0.5, co2: 0.095, risk: 0.10, dmin: 1, dmax: 2, cap: 500 },
+};
+const TRUCK_MAX = { CN: 1800, VN: 0, IN: 400, NA: 2600, BR: 700, EU: 1300 };
+
+// Ocean lanes: [a, b, km, canal, km if the canal is closed]
+const OCEAN = [
+  ['SZX', 'RTM', 18500, 'suez', 24500], ['SZX', 'LAX', 11700], ['SZX', 'NYC', 19800, 'panama', 21800], ['SZX', 'SSZ', 19500],
+  ['SGN', 'RTM', 16500, 'suez', 21800], ['SGN', 'LAX', 13300], ['SGN', 'NYC', 19000, 'suez', 23500], ['SGN', 'SSZ', 17000],
+  ['MUM', 'RTM', 11500, 'suez', 19500], ['MUM', 'NYC', 14800, 'suez', 20500], ['MUM', 'LAX', 17500], ['MUM', 'SSZ', 14000],
+  ['MZO', 'RTM', 10900, 'panama', 15500], ['MZO', 'SSZ', 9800, 'panama', 12800], ['MZO', 'NYC', 6000, 'panama', 13500],
+  ['SSZ', 'RTM', 10200], ['SSZ', 'NYC', 9300], ['SSZ', 'LAX', 12800, 'panama', 16500],
+];
+// Rail lanes: [a, b, km, border crossing]
+const RAIL = [
+  ['SZX', 'CKG', 1400], ['CKG', 'DUI', 11000, true], ['RTM', 'DUI', 220], ['LAX', 'CHI', 3600], ['LAX', 'DAL', 2300],
+  ['NYC', 'CHI', 1300], ['MTY', 'KCK', 1500, true], ['KCK', 'CHI', 800], ['KCK', 'DAL', 800],
+];
+
+function gc(a, b) {
+  const R = 6371, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const laneKey = (m, a, b) => m + ':' + [a, b].sort().join('-');
+
+const EDGES = [];
+function addEdge(a, b, m, km, x) {
+  const lane = laneKey(m, a, b);
+  EDGES.push(Object.assign({ a, b, m, km: Math.round(km), lane }, x || {}));
+  EDGES.push(Object.assign({ a: b, b: a, m, km: Math.round(km), lane, rev: true }, x || {}));
+}
+(function buildEdges() {
+  const ids = Object.keys(NODES);
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const A = NODES[ids[i]], B = NODES[ids[j]];
+    if (A.land === B.land) {
+      const km = gc(A, B) * 1.25;
+      if (km <= TRUCK_MAX[A.land]) addEdge(ids[i], ids[j], 'truck', km);
+    } else if (A.caps.includes('air') && B.caps.includes('air')) {
+      addEdge(ids[i], ids[j], 'air', gc(A, B) * 1.05);
+    }
+  }
+  OCEAN.forEach(([a, b, km, canal, alt]) => addEdge(a, b, 'ocean', km, canal ? { canal, alt } : null));
+  RAIL.forEach(([a, b, km, border]) => addEdge(a, b, 'rail', km, border ? { border: true } : null));
+})();
+const ADJ = {};
+EDGES.forEach(e => (ADJ[e.a] = ADJ[e.a] || []).push(e));
+
+// ---------- Cargo ----------
+const CLASSES = {
+  elec:    { n: 'Electronics',     origins: ['SZX', 'SGN'], dests: ['BER', 'NYC', 'SAO'], t: [8, 30],  urg: [0.2, 1.1], pen: 0.25, shelf: 0,  dc: true,  note: 'High value, no shelf life' },
+  pharma:  { n: 'Pharmaceuticals', origins: ['PNQ'],        dests: ['PAR', 'NYC', 'SAO'], t: [2, 8],   urg: [0.0, 0.3], pen: 0.6,  shelf: 21, dc: false, note: 'Temperature-controlled; no rail; reefer ocean costs 50% more' },
+  produce: { n: 'Fresh produce',   origins: ['MTY'],        dests: ['DAL', 'CHI', 'PAR'], t: [10, 25], urg: [0.0, 0.3], pen: 0.5,  shelf: 10, dc: false, note: 'Spoils 10 days after dispatch' },
+  auto:    { n: 'Auto parts',      origins: ['MTY', 'PNQ'], dests: ['CHI', 'DAL', 'BER'], t: [10, 40], urg: [0.1, 1.0], pen: 0.5,  shelf: 0,  dc: true,  note: 'Late parts stop a plant' },
+  apparel: { n: 'Apparel',         origins: ['SGN', 'PNQ'], dests: ['BER', 'PAR', 'NYC', 'DAL'], t: [10, 40], urg: [0.6, 1.2], pen: 0.2, shelf: 0, dc: true, seasonal: 2, note: 'Seasonal: worthless if more than 2 weeks late' },
+  raw:     { n: 'Raw materials',   origins: ['BHZ'],        dests: ['CHI', 'BER'],        t: [30, 60], urg: [0.8, 1.3], pen: 0.1,  shelf: 0,  dc: true,  note: 'Low value, bulky' },
+};
+const ALL = Object.keys(CLASSES);
+
+// ---------- Scenarios ----------
+const ALL_EVENTS = ['canal', 'port', 'typhoon', 'fuel', 'border', 'drivers', 'surge', 'cyber', 'containers', 'carbon'];
+const SCENARIOS = [
+  { id: 1, name: 'Tutorial: First Shipment', weeks: 8, cash: 500000, lambda: 2, classes: { elec: 1 }, origins: ['SZX'], dests: ['BER', 'NYC'],
+    events: [], freq: 0, lesson: 'What each mode costs and how fast it is', tutorial: true,
+    brief: 'One factory in Shenzhen, two customers. Compare air, ocean, rail and truck on every order. No disruptions.' },
+  { id: 2, name: 'Peak Season', weeks: 16, cash: 900000, lambda: 3, classes: { apparel: 3, elec: 1 },
+    peak: { from: 8, to: 14, mult: 2.2, cls: 'apparel' }, events: ['fuel', 'port', 'drivers', 'containers'], freq: 0.25,
+    lesson: 'Forecasting and pre-positioning stock',
+    brief: 'Apparel demand more than doubles in weeks 9 to 15. Open distribution centres and move stock early by ocean, or pay for air later.' },
+  { id: 3, name: 'The Canal Is Blocked', weeks: 16, cash: 900000, lambda: 3, classes: { elec: 3, apparel: 1 }, origins: ['SZX', 'SGN'], dests: ['BER', 'PAR'],
+    script: { 6: { k: 'canal', dur: 3 } }, events: ['fuel', 'typhoon', 'containers'], freq: 0.2,
+    lesson: 'Agility and intermodal rerouting',
+    brief: 'Electronics and apparel from Asia to Europe. The Suez Canal closes in week 7. Rail via Chongqing to Duisburg is your alternative.' },
+  { id: 4, name: 'Cold Chain', weeks: 12, cash: 1200000, lambda: 3, classes: { pharma: 1 }, shelf: { pharma: 14 },
+    events: ['fuel', 'typhoon', 'port', 'drivers'], freq: 0.25,
+    lesson: 'Speed versus cost on high-value goods',
+    brief: 'Vaccines from Pune to hospitals in Paris, New York and São Paulo, with a 14-day shelf life. Jet Stream is the only cold-chain certified airline.' },
+  { id: 5, name: 'Net Zero by Year End', weeks: 26, cash: 1000000, lambda: 3, classes: { elec: 2, apparel: 2, auto: 2, raw: 1, produce: 1 },
+    carbon: { 0: 40, 7: 80, 13: 120, 20: 160 }, events: ['fuel', 'port', 'border', 'drivers', 'containers'], freq: 0.25,
+    lesson: 'Sustainability as a cost driver',
+    brief: 'A carbon tax starts at $40 per tonne of CO2 and rises to $160. Shift freight from air and truck to ocean and rail without missing due dates.' },
+  { id: 6, name: 'Just-in-Time Under Fire', weeks: 16, cash: 900000, lambda: 4, classes: { auto: 3, raw: 1 }, dests: ['CHI', 'DAL', 'BER'],
+    penaltyMult: 2, events: ALL_EVENTS.filter(e => e !== 'carbon'), freq: 0.6,
+    lesson: 'Lean versus resilient supply chains',
+    brief: 'Car plants hold almost no stock and late parts cost double. Disruptions hit most weeks. Buffer stock and contracts pay off here.' },
+  { id: 7, name: 'Global Network', weeks: 52, cash: 1500000, lambda: 4, classes: { elec: 3, apparel: 3, auto: 2, pharma: 1, produce: 1, raw: 1 },
+    peak: { from: 39, to: 47, mult: 1.8, cls: 'apparel' }, events: ALL_EVENTS, freq: 0.3,
+    lesson: 'Integrated, balanced decisions',
+    brief: 'Every region, every cargo class, every disruption, over a full year with three quarterly stakeholder reviews and a final score.' },
+];
+const DEFAULT_WEIGHTS = { otif: 30, cost: 25, co2: 15, inv: 15, res: 15 };
+const KPI_NAMES = { otif: 'On-time in-full', cost: 'Total landed cost', co2: 'Carbon emissions', inv: 'Inventory health', res: 'Resilience' };
+
+// ---------- RNG ----------
+function rand(S) {
+  let a = (S.rs + 0x6D2B79F5) | 0; S.rs = a >>> 0;
+  let t = Math.imul(a ^ (a >>> 15), 1 | a);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const rint = (S, lo, hi) => lo + Math.floor(rand(S) * (hi - lo + 1));
+const pick = (S, arr) => arr[Math.floor(rand(S) * arr.length)];
+function wpick(S, weights) {
+  const ks = Object.keys(weights), tot = ks.reduce((s, k) => s + weights[k], 0);
+  let r = rand(S) * tot;
+  for (const k of ks) { r -= weights[k]; if (r < 0) return k; }
+  return ks[ks.length - 1];
+}
+function poisson(S, l) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= rand(S); } while (p > L); return k - 1; }
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+
+// ---------- Scenario helpers ----------
+const scn = S => SCENARIOS.find(s => s.id === S.scn);
+function classesOf(S) { return Object.keys(scn(S).classes); }
+function originsFor(S, cls) { const sc = scn(S); return CLASSES[cls].origins.filter(o => !sc.origins || sc.origins.includes(o)); }
+function destsFor(S, cls) { const sc = scn(S); return CLASSES[cls].dests.filter(d => !sc.dests || sc.dests.includes(d)); }
+function shelfOf(S, cls) { const sc = scn(S); return (sc.shelf && sc.shelf[cls]) || CLASSES[cls].shelf; }
+
+// ---------- Paths ----------
+const PATHS = {};
+function candidatePaths(from, to, cls) {
+  const key = from + '>' + to + ':' + (cls === 'pharma' ? 'p' : 'g');
+  if (PATHS[key]) return PATHS[key];
+  const out = [];
+  (function dfs(n, legs, seen) {
+    if (n === to) { if (legs.length) out.push(legs.slice()); return; }
+    if (legs.length >= 4) return;
+    for (const e of ADJ[n] || []) {
+      if (seen.has(e.b)) continue;
+      const prev = legs[legs.length - 1];
+      if (prev && prev.m === 'truck' && e.m === 'truck') continue;
+      if (prev && prev.m === e.m && e.m !== 'rail') continue;
+      if (cls === 'pharma' && e.m === 'rail') continue;
+      seen.add(e.b); legs.push(e); dfs(e.b, legs, seen); legs.pop(); seen.delete(e.b);
+    }
+  })(from, [], new Set([from]));
+  // group by main-haul signature, keep the cheapest and a meaningfully faster one
+  const groups = {};
+  for (const p of out) {
+    const main = p.filter(e => e.m !== 'truck').map(e => e.m);
+    const nAir = main.filter(m => m === 'air').length, nOc = main.filter(m => m === 'ocean').length;
+    if (nAir > 1 || nOc > 1) continue;
+    if (nAir && (nOc || main.includes('rail'))) continue;
+    const sig = main.length ? main.filter((m, i) => m !== main[i - 1]).join('+') : 'truck';
+    const nom = nominal(p, cls);
+    (groups[sig] = groups[sig] || []).push({ p, sig, cost: nom.cost, days: nom.days });
+  }
+  const res = [];
+  for (const sig in groups) {
+    const g = groups[sig];
+    const cheap = g.slice().sort((x, y) => x.cost - y.cost || x.days - y.days)[0];
+    const fast = g.slice().sort((x, y) => x.days - y.days || x.cost - y.cost)[0];
+    res.push(cheap);
+    if (fast !== cheap && fast.days < cheap.days - 2 && fast.cost < cheap.cost * 1.6) res.push(fast);
+  }
+  res.sort((x, y) => x.days - y.days);
+  PATHS[key] = res.slice(0, 7);
+  return PATHS[key];
+}
+function handover(pm, m) { if (pm === 'air' && m === 'truck') return 0; if (pm === 'rail' && m === 'rail') return 0.5; return 1; }
+function nominal(p, cls) {
+  let cost = 0, days = 0;
+  p.forEach((e, i) => {
+    const M = MODES[e.m];
+    if (i) days += handover(p[i - 1].m, e.m);
+    days += M.fixed + e.km / M.speed + (e.border ? 3 : 0);
+    let c = M.rate * e.km + M.hand; if (cls === 'pharma' && e.m === 'ocean') c *= 1.5;
+    cost += c;
+  });
+  return { cost, days };
+}
+function eastbound(e) { const A = NODES[e.a], B = NODES[e.b]; return ((B.lon - A.lon + 540) % 360) - 180 > 0; }
+
+// ---------- Modifiers ----------
+function mods(S, k, day) { return S.mods.filter(m => m.k === k && m.from <= day && day < m.until); }
+function mod1(S, k, day, f) { return mods(S, k, day).find(f || (() => true)); }
+function carbonRate(S, day) { let r = S.carbonTax; mods(S, 'levy', day).forEach(m => (r += m.rate)); return r; }
+function stars(S, c) { return S.carriers[c].stars; }
+function spotCap(S, m) {
+  const day = S.week * 7;
+  let c = MODES[m].cap;
+  if (m === 'air' && stars(S, 'jet') >= 4) c *= 1.5;
+  if (m === 'truck') { const d = mod1(S, 'drivers', day); if (d && stars(S, 'mm') < 4) c *= d.factor; }
+  return Math.round(c);
+}
+function frozen(S, m, day) { const c = mod1(S, 'cyber', day, x => x.mode === m); return c ? (c.backup ? 'backup' : 'frozen') : null; }
+function priceMult(S, m, day, o) {
+  let x = 1;
+  const f = mod1(S, 'fuel', day); if (f && (m === 'air' || m === 'truck')) x *= f.mult;
+  const c = mod1(S, 'containers', day); if (c && m === 'ocean') x *= c.mult;
+  if (frozen(S, m, day) === 'backup') x *= 1.3;
+  const a = mod1(S, 'aircost', day); if (a && m === 'air' && !o.express) x *= a.mult;
+  if (mod1(S, 'green', day) && (m === 'rail' || m === 'ocean')) x *= 0.9;
+  if (m === 'air' && stars(S, 'jet') <= 2) x *= 1.15;
+  if (m === 'truck' && stars(S, 'mm') <= 2) x *= 1.15;
+  if (m === 'air' && o.express) x *= 2;
+  return x;
+}
+
+// Evaluate one candidate path for t tonnes dispatched on `day`.
+function evalPath(S, cand, t, cls, day, o) {
+  o = o || {};
+  const legs = [], tags = [];
+  let cur = day, cost = 0, co2 = 0, ok = true, why = '';
+  const rem = o.nominal ? null : {
+    air: spotCap(S, 'air') - S.used.air, ocean: spotCap(S, 'ocean') - S.used.ocean,
+    rail: spotCap(S, 'rail') - S.used.rail, truck: spotCap(S, 'truck') - S.used.truck,
+    block: S.carriers.jet.block - S.used.block, ded: S.carriers.mm.trailers * 20 - S.used.ded,
+  };
+  const use = { air: 0, ocean: 0, rail: 0, truck: 0, block: 0, ded: 0 };
+  cand.p.forEach((e, i) => {
+    const M = MODES[e.m];
+    if (i) { cur += handover(cand.p[i - 1].m, e.m); if (cand.p[i - 1].m === 'air' && e.m === 'truck' && !tags.includes('Jet-to-Door')) tags.push('Jet-to-Door'); }
+    const express = e.m === 'air' && o.express;
+    if (!o.nominal) {
+      if (e.border && mod1(S, 'border', cur, b => b.lane === e.lane)) { ok = false; why = 'Border closed: ' + NODES[e.a].n + ' to ' + NODES[e.b].n; }
+      if (frozen(S, e.m, cur) === 'frozen') { ok = false; why = MODES[e.m].carrier + ' bookings frozen (cyberattack)'; }
+    }
+    let km = e.km;
+    if (e.canal && mod1(S, 'canal', cur, c => c.canal === e.canal)) { km = e.alt; if (!tags.includes('Canal detour')) tags.push('Canal detour'); }
+    let start = cur;
+    if (e.m !== 'truck') {
+      const ty = mod1(S, 'typhoon', start, x => x.lands.includes(NODES[e.a].land));
+      const immune = e.m === 'air' && (express || stars(S, 'jet') >= 4);
+      if (ty && !immune) { start = ty.until; if (!tags.includes('Typhoon hold')) tags.push('Typhoon hold'); }
+    }
+    if (e.m === 'ocean') { const pc = mod1(S, 'port', start, x => x.node === e.a); if (pc) { start = pc.until; tags.push('Port closed'); } }
+    let dur = M.fixed + km / M.speed + (e.border ? 3 : 0);
+    if (e.m === 'air' && km > 6000 && eastbound(e)) { dur -= 0.5; if (!tags.includes('Tailwind')) tags.push('Tailwind'); }
+    let end = start + dur;
+    if (e.m === 'ocean') { const pc = mod1(S, 'port', end, x => x.node === e.b); if (pc) { end = pc.until + 0.5; if (!tags.includes('Port closed')) tags.push('Port closed'); } }
+    let rate = M.rate * km, hand = M.hand;
+    const mult = priceMult(S, e.m, start, o);
+    let via = 'spot';
+    if (!o.nominal) {
+      if (e.m === 'air' && !express && rem.block - use.block >= t) { use.block += t; rate = 0; via = 'block'; if (!tags.includes('Block space')) tags.push('Block space'); }
+      else if (e.m === 'truck' && rem.ded - use.ded >= t) { use.ded += t; rate = 0; via = 'fleet'; if (!tags.includes('Dedicated fleet')) tags.push('Dedicated fleet'); }
+      else if (!express) {
+        if (rem[e.m] - use[e.m] < t) { ok = false; why = why || ('No ' + M.n.toLowerCase() + ' space left this week'); }
+        use[e.m] += t;
+      }
+    }
+    if (express) tags.push('Express');
+    let c = (rate + hand) * mult;
+    if (cls === 'pharma' && e.m === 'ocean') c *= 1.5;
+    const kg = M.co2 * km * t;
+    cost += c * t + kg / 1000 * carbonRate(S, start);
+    co2 += kg;
+    legs.push({ a: e.a, b: e.b, m: e.m, km, start, end, lane: e.lane, rev: !!e.rev, canal: e.canal || null, border: !!e.border, via, express: !!express, risk: 0, delay: 0 });
+    cur = end;
+  });
+  const days = cur - day;
+  const shelf = shelfOf(S, cls);
+  if (shelf && days > shelf) tags.push('Spoils');
+  return { sig: cand.sig, key: cand.p.map(e => e.m + e.a + e.b).join('|'), label: label(cand.p), legs, cost, co2, days, arr: cur, arrWeek: Math.floor(cur / 7), ok, why, tags, use };
+}
+function label(p) {
+  const main = p.filter(e => e.m !== 'truck').map(e => MODES[e.m].n);
+  const lab = [];
+  p.forEach(e => { const n = MODES[e.m].n; if (lab[lab.length - 1] !== n) lab.push(n); });
+  return main.length ? lab.join(' → ') : 'Truck';
+}
+
+// ---------- Game creation ----------
+function newGame(scnId, seed, opts) {
+  const sc = SCENARIOS.find(s => s.id === scnId);
+  if (!sc) throw new Error('Unknown scenario ' + scnId);
+  seed = (seed >>> 0) || 1;
+  const S = {
+    v: 1, scn: scnId, seed, rs: seed, week: 0, cash: sc.cash, startCash: sc.cash,
+    orders: [], ships: [], nextId: 1, mods: [], carbonTax: 0, used: null,
+    carriers: { jet: { block: 0, stars: 3 }, mm: { trailers: 0, stars: 3 } },
+    dcs: {}, // region -> { stock: {cls: t}, val: {cls: $} }
+    weights: Object.assign({}, DEFAULT_WEIGHTS), freq: sc.freq, queued: null,
+    st: { del: 0, ontime: 0, cancelled: 0, allow: 0, freight: 0, fees: 0, pen: 0, evcost: 0, co2: 0, base: 0, aff: 0, affOk: 0, tonnes: 0, revenue: 0, inv: [] },
+    demand: { EU: [], NA: [], BR: [] },
+    event: null, review: null, over: null, log: [], reviews: [], hist: [],
+  };
+  if (opts && opts.weights) S.weights = Object.assign({}, opts.weights);
+  if (opts && typeof opts.freq === 'number') S.freq = opts.freq;
+  startWeek(S);
+  return S;
+}
+
+function log(S, kind, msg, amt) { S.log.push({ w: S.week + 1, kind, msg, amt: amt == null ? null : Math.round(amt) }); }
+
+// ---------- Orders ----------
+function makeOrder(S, cls, dest) {
+  const origin = pick(S, originsFor(S, cls));
+  dest = dest || pick(S, destsFor(S, cls));
+  const ct = CLASSES[cls];
+  const t = rint(S, ct.t[0], ct.t[1]);
+  const day = S.week * 7;
+  const cands = candidatePaths(origin, dest, cls);
+  const ev = cands.map(c => evalPath(S, c, t, cls, day, { nominal: true }));
+  const shelf = shelfOf(S, cls);
+  const viable = ev.filter(x => !shelf || x.days <= shelf);
+  const pool = viable.length ? viable : ev;
+  const fastest = pool.reduce((a, b) => (b.days < a.days ? b : a));
+  const cheapest = pool.reduce((a, b) => (b.cost < a.cost ? b : a));
+  const fOff = Math.floor(fastest.arr / 7) - S.week, cOff = Math.floor(cheapest.arr / 7) - S.week;
+  const u = ct.urg[0] + rand(S) * (ct.urg[1] - ct.urg[0]);
+  const lead = Math.max(fOff, fOff + Math.round(u * (cOff - fOff + 1)));
+  const due = S.week + lead;
+  const onTime = pool.filter(x => x.arrWeek <= due);
+  const base = onTime.length ? onTime.reduce((a, b) => (b.cost < a.cost ? b : a)) : fastest;
+  const allowT = Math.round((base.cost / t) * (onTime.length ? 1.3 : 1.15) + 20);
+  // Price tiers: what slower service is worth. A late delivery earns the price of the cheapest route that arrives that late.
+  const tiers = {};
+  pool.forEach(x => { const off = x.arrWeek - S.week, c = x.cost / t; if (tiers[off] == null || c < tiers[off]) tiers[off] = c; });
+  const o = { id: S.nextId++, cls, origin, dest, t, week: S.week, due, allowT, baseCo2: base.co2, tiers, status: 'open', ship: null };
+  S.orders.push(o);
+  return o;
+}
+function earnedT(ord, arrWeek) {
+  const off = arrWeek - ord.week;
+  let best = null;
+  for (const k in ord.tiers) if (+k <= off && (best == null || ord.tiers[k] < best)) best = ord.tiers[k];
+  return best == null ? ord.allowT : Math.min(ord.allowT, Math.round(best * 1.3 + 20));
+}
+// Revenue and penalty for delivering `ord` in `arrWeek`. Used for settlement and for the booking preview.
+function settle(S, ord, arrWeek, spoiled) {
+  const sc = scn(S), ct = CLASSES[ord.cls];
+  const late = Math.max(0, arrWeek - ord.due);
+  const allow = ord.allowT * ord.t;
+  const price = late ? earnedT(ord, arrWeek) * ord.t : allow;
+  const pm = (sc.penaltyMult || 1) * mods(S, 'penalty', S.week * 7).reduce((x, m) => x * m.mult, 1);
+  const dead = spoiled || (ct.seasonal && late > ct.seasonal);
+  const rev = dead ? 0 : price;
+  const pen = spoiled ? 0.5 * allow : Math.min(1, late * ct.pen * pm) * price;
+  return { late, allow, rev, pen, dead };
+}
+function preview(S, orderId, opt) {
+  const ord = S.orders.find(x => x.id === orderId);
+  if (!ord) return null;
+  const r = settle(S, ord, opt.arrWeek, opt.tags.includes('Spoils'));
+  return { rev: r.rev, pen: r.pen, net: r.rev - r.pen - opt.cost - (opt.stockCost || 0), late: r.late };
+}
+function peakMult(S, w, cls) { const p = scn(S).peak; return p && p.cls === cls && w >= p.from && w <= p.to ? p.mult : 1; }
+function genOrders(S) {
+  const sc = scn(S), w = S.week, cls = classesOf(S);
+  const wsum = cls.reduce((s, c) => s + sc.classes[c], 0);
+  cls.forEach(c => {
+    const lam = sc.lambda * sc.classes[c] / wsum * peakMult(S, w, c);
+    const n = poisson(S, lam);
+    for (let i = 0; i < n; i++) makeOrder(S, c);
+  });
+  mods(S, 'surge', w * 7).forEach(m => {
+    const cs = cls.filter(c => destsFor(S, c).includes(m.cust));
+    if (!cs.length) return;
+    const n = poisson(S, (sc.lambda / 3) * (m.mult - 1));
+    for (let i = 0; i < n; i++) makeOrder(S, pick(S, cs), m.cust);
+  });
+  if (w === 0 && !S.orders.length) makeOrder(S, cls[0]);
+}
+
+function forecast(S) {
+  const sc = scn(S), cls = classesOf(S), wsum = cls.reduce((s, c) => s + sc.classes[c], 0);
+  const out = [];
+  for (let k = 1; k <= 4; k++) {
+    const w = S.week + k; if (w >= sc.weeks) break;
+    const row = { week: w, byCls: {} , total: 0 };
+    cls.forEach(c => {
+      const ct = CLASSES[c];
+      const tt = sc.lambda * sc.classes[c] / wsum * peakMult(S, w, c) * (ct.t[0] + ct.t[1]) / 2;
+      row.byCls[c] = tt; row.total += tt;
+    });
+    row.lo = row.total * 0.65; row.hi = row.total * 1.35;
+    out.push(row);
+  }
+  return out;
+}
+
+// ---------- Options & booking ----------
+function orderOptions(S, orderId, o) {
+  const ord = S.orders.find(x => x.id === orderId);
+  if (!ord || ord.status !== 'open') return [];
+  const day = S.week * 7;
+  const res = candidatePaths(ord.origin, ord.dest, ord.cls).map(c => evalPath(S, c, ord.t, ord.cls, day, o || {}));
+  res.forEach(r => { r.onTime = r.arrWeek <= ord.due && !r.tags.includes('Spoils'); r.lateBy = Math.max(0, r.arrWeek - ord.due); });
+  const dc = dcOption(S, ord);
+  if (dc) res.unshift(dc);
+  return res;
+}
+function dcOption(S, ord) {
+  const reg = NODES[ord.dest].reg, node = DCS[reg], dc = S.dcs[reg];
+  if (!dc || !CLASSES[ord.cls].dc || (dc.stock[ord.cls] || 0) < ord.t) return null;
+  const day = S.week * 7;
+  let legs = [];
+  let cost = 0, co2 = 0, cur = day, ok = true, why = '';
+  const tags = ['From stock'];
+  const unit = dc.val[ord.cls] / dc.stock[ord.cls];
+  if (node !== ord.dest) {
+    const e = (ADJ[node] || []).find(x => x.b === ord.dest && x.m === 'truck');
+    if (!e) return null;
+    const cand = { p: [e], sig: 'stock' };
+    const r = evalPath(S, cand, ord.t, ord.cls, day, {});
+    legs = r.legs; cost = r.cost; co2 = r.co2; cur = r.arr; ok = r.ok; why = r.why; r.tags.forEach(t => tags.includes(t) || tags.push(t));
+    return { sig: 'stock', key: 'stock', label: 'From ' + NODES[node].n + ' stock', legs, cost, co2, days: cur - day, arr: cur, arrWeek: Math.floor(cur / 7), ok, why, tags, use: r.use, stockCost: unit * ord.t, onTime: Math.floor(cur / 7) <= ord.due, lateBy: Math.max(0, Math.floor(cur / 7) - ord.due) };
+  }
+  return { sig: 'stock', key: 'stock', label: 'From ' + NODES[node].n + ' stock', legs: [], cost: 0, co2: 0, days: 0.5, arr: day + 0.5, arrWeek: S.week, ok: true, why: '', tags, use: {}, stockCost: unit * ord.t, onTime: true, lateBy: 0 };
+}
+function applyUse(S, use) { for (const k in use) S.used[k] += use[k]; }
+function addRisk(S, legs) {
+  legs.forEach((l, i) => {
+    if (l.express) return;
+    const M = MODES[l.m];
+    if (rand(S) < M.risk) {
+      const d = M.dmin + rand(S) * (M.dmax - M.dmin);
+      l.risk = d; l.end += d;
+      for (let j = i + 1; j < legs.length; j++) { legs[j].start += d; legs[j].end += d; }
+    }
+  });
+}
+function book(S, orderId, key, o) {
+  if (S.event || S.over) return { ok: false, why: 'Resolve the current card first' };
+  const ord = S.orders.find(x => x.id === orderId);
+  if (!ord || ord.status !== 'open') return { ok: false, why: 'Order is not open' };
+  const opt = orderOptions(S, orderId, o).find(x => x.key === key);
+  if (!opt) return { ok: false, why: 'Route no longer available' };
+  if (!opt.ok) return { ok: false, why: opt.why };
+  const day = S.week * 7;
+  let stockCost = 0;
+  if (opt.sig === 'stock') {
+    const dc = S.dcs[NODES[ord.dest].reg];
+    stockCost = opt.stockCost;
+    dc.stock[ord.cls] -= ord.t; dc.val[ord.cls] -= stockCost;
+    if (dc.stock[ord.cls] <= 1e-9) { dc.stock[ord.cls] = 0; dc.val[ord.cls] = 0; }
+  }
+  applyUse(S, opt.use || {});
+  const legs = opt.legs.map(l => Object.assign({}, l));
+  addRisk(S, legs);
+  S.cash -= opt.cost;
+  const sh = { id: S.nextId++, kind: 'order', order: ord.id, cls: ord.cls, t: ord.t, origin: ord.origin, dest: ord.dest, legs, dispatch: day,
+    plannedArr: opt.arr, cost: opt.cost, stockCost, co2: opt.co2, label: opt.label, tags: opt.tags.slice(), week: S.week, affected: false, done: false };
+  if (!legs.length) sh.plannedArr = opt.arr;
+  S.ships.push(sh);
+  ord.status = 'shipped'; ord.ship = sh.id;
+  log(S, 'book', `Order #${ord.id} ${CLASSES[ord.cls].n} ${ord.t} t ${NODES[ord.origin].n} → ${NODES[ord.dest].n} by ${opt.label}${o && o.express ? ' (Express)' : ''}; ETA week ${opt.arrWeek + 1}, due week ${ord.due + 1}`, -opt.cost);
+  return { ok: true, ship: sh };
+}
+
+function stockOptions(S, reg, cls, origin, t, o) {
+  const dest = DCS[reg], day = S.week * 7;
+  return candidatePaths(origin, dest, cls).map(c => evalPath(S, c, t, cls, day, o || {}));
+}
+function bookStock(S, reg, cls, origin, t, key, o) {
+  if (S.event || S.over) return { ok: false, why: 'Resolve the current card first' };
+  if (!S.dcs[reg]) return { ok: false, why: 'Open the distribution centre first' };
+  if (!CLASSES[cls].dc) return { ok: false, why: CLASSES[cls].n + ' cannot be stored' };
+  const opt = stockOptions(S, reg, cls, origin, t, o).find(x => x.key === key);
+  if (!opt) return { ok: false, why: 'Route no longer available' };
+  if (!opt.ok) return { ok: false, why: opt.why };
+  applyUse(S, opt.use);
+  const legs = opt.legs.map(l => Object.assign({}, l));
+  addRisk(S, legs);
+  S.cash -= opt.cost;
+  const sh = { id: S.nextId++, kind: 'stock', reg, cls, t, origin, dest: DCS[reg], legs, dispatch: S.week * 7, plannedArr: opt.arr,
+    cost: opt.cost, stockCost: 0, co2: opt.co2, label: opt.label, tags: opt.tags.slice(), week: S.week, affected: false, done: false };
+  S.ships.push(sh);
+  log(S, 'stock', `Stock ${CLASSES[cls].n} ${t} t ${NODES[origin].n} → ${NODES[DCS[reg]].n} DC by ${opt.label}`, -opt.cost);
+  return { ok: true, ship: sh };
+}
+function openDC(S, reg) {
+  if (S.dcs[reg] || !DCS[reg]) return false;
+  S.dcs[reg] = { stock: {}, val: {}, opened: S.week };
+  log(S, 'dc', `Leased ${REGIONS[reg]} distribution centre at ${NODES[DCS[reg]].n} ($4k/week)`, 0);
+  return true;
+}
+function setContract(S, c, v) {
+  const C = S.carriers[c];
+  if (c === 'jet') {
+    v = clamp(Math.round(v), 0, 60);
+    if (v < S.used.block) return { ok: false, why: 'Already using ' + S.used.block + ' t of block space this week' };
+    if (v < C.block) { C.stars = clamp(C.stars - 0.5, 1, 5); log(S, 'contract', `Cut Jet Stream block space to ${v} t/week (rating −0.5)`); }
+    else if (v > C.block) log(S, 'contract', `Jet Stream block space set to ${v} t/week`);
+    C.block = v;
+  } else {
+    v = clamp(Math.round(v), 0, 8);
+    if (v * 20 < S.used.ded) return { ok: false, why: 'Trailers already in use this week' };
+    if (v < C.trailers) { C.stars = clamp(C.stars - 0.5, 1, 5); log(S, 'contract', `Cut Mile Markers dedicated fleet to ${v} trailers (rating −0.5)`); }
+    else if (v > C.trailers) log(S, 'contract', `Mile Markers dedicated fleet set to ${v} trailers`);
+    C.trailers = v;
+  }
+  return { ok: true };
+}
+const FEES = { block: 2600, trailer: 900, dc: 4000, hold: 5 };
+
+// ---------- Events ----------
+function activeShips(S) { return S.ships.filter(s => !s.done); }
+function shift(sh, i, d) {
+  const now = sh._now;
+  sh.legs.forEach((l, j) => {
+    if (j < i) return;
+    if (j === i && l.start <= now) l.end += d; else { l.start += d; l.end += d; }
+  });
+  sh.legs[i].delay += d;
+}
+function forLegs(S, pred, fn) {
+  const now = S.week * 7;
+  let n = 0, t = 0;
+  activeShips(S).forEach(sh => {
+    sh._now = now;
+    for (let i = 0; i < sh.legs.length; i++) {
+      const l = sh.legs[i];
+      if (l.end <= now) continue;
+      if (pred(l, sh)) { if (fn(l, sh, i) !== false) { sh.affected = true; n++; t += sh.t; } break; }
+    }
+    delete sh._now;
+  });
+  return { n, t };
+}
+const EVENTS = {
+  canal: {
+    title: 'Suez Canal blocked', modes: ['ocean'],
+    make: (S, p) => ({ canal: 'suez', dur: (p && p.dur) || rint(S, 1, 3) }),
+    desc: e => 'A grounded ship blocks the Suez Canal. Asia–Europe and India–US East Coast sailings are stuck. Reopening is expected in 1 to 3 weeks; nobody knows exactly.',
+    options: [
+      { l: 'Wait it out', d: 'No extra cost. Ships queue at the canal until it reopens.',
+        apply(S, e) { const until = S.week * 7 + e.dur * 7; S.mods.push({ k: 'canal', canal: 'suez', from: S.week * 7, until });
+          const r = forLegs(S, l => l.canal === 'suez' && l.m === 'ocean' && l.start < until, (l, sh, i) => { const now = S.week * 7; const d = until - Math.max(l.start, now); if (d <= 0) return false; sh._now = now; shift(sh, i, d); });
+          return `${r.n} shipments wait at the canal. It reopens after ${e.dur} week${e.dur > 1 ? 's' : ''}.`; } },
+      { l: 'Reroute ships via the Cape', d: '$40 per tonne on affected cargo. Adds about 9 to 13 days, but the delay is certain.',
+        apply(S, e) { const until = S.week * 7 + e.dur * 7; S.mods.push({ k: 'canal', canal: 'suez', from: S.week * 7, until });
+          let cost = 0;
+          const r = forLegs(S, l => l.canal === 'suez' && l.m === 'ocean' && l.start < until, (l, sh, i) => { const edge = EDGES.find(x => x.lane === l.lane && x.m === 'ocean'); const extra = (edge.alt - edge.km) / MODES.ocean.speed; cost += 40 * sh.t; l.km = edge.alt; sh._now = S.week * 7; shift(sh, i, extra); });
+          S.cash -= cost; S.st.evcost += cost;
+          return `${r.n} shipments rerouted around Africa for ${money(cost)}. The canal reopens after ${e.dur} week${e.dur > 1 ? 's' : ''}.`; } },
+    ],
+  },
+  port: {
+    title: 'Port strike', modes: ['ocean', 'truck'],
+    make: (S) => { const ports = ['RTM', 'LAX', 'NYC', 'SSZ']; return { node: pick(S, ports), dur: rint(S, 2, 4) }; },
+    desc: e => `Dock workers at ${NODES[e.node].n} walk out. The port is closed to ships for 2 to 4 weeks.`,
+    options: [
+      { l: 'Wait for the port to reopen', d: 'No extra cost. Ships for this port anchor offshore.',
+        apply(S, e) { return portStrike(S, e, false); } },
+      { l: 'Divert to another port and truck the gap', d: '$120 per tonne on affected cargo. Adds about 3 days.',
+        apply(S, e) { return portStrike(S, e, true); } },
+    ],
+  },
+  typhoon: {
+    title: 'Typhoon in the South China Sea', modes: ['ocean', 'air', 'rail'],
+    make: () => ({}),
+    desc: () => 'A typhoon will close ports and airports in southern China and Vietnam for a week. Departures from Shenzhen and Ho Chi Minh City wait until it passes.',
+    options: [
+      { l: 'Hold cargo until it passes', d: 'No cost. Anything leaving Shenzhen or Ho Chi Minh City this week waits 7 days (Express air and 4-star Jet Stream partners still fly).',
+        apply(S) { return typhoon(S, false); } },
+      { l: 'Pay to load ahead of landfall', d: '$60 per tonne on cargo already booked. Each shipment has a 50% chance to get out before the storm.',
+        apply(S) { return typhoon(S, true); } },
+    ],
+  },
+  fuel: {
+    title: 'Fuel price spike', modes: ['air', 'truck'],
+    make: () => ({ dur: 4 }),
+    desc: () => 'Jet fuel and diesel jump. Jet Stream and Mile Markers Freight add a 40% surcharge for 4 weeks.',
+    options: [
+      { l: 'Absorb the surcharge', d: 'Air and truck cost 40% more for 4 weeks.',
+        apply(S, e) { S.mods.push({ k: 'fuel', mult: 1.4, from: S.week * 7, until: (S.week + e.dur) * 7 }); return 'Air and truck surcharge of 40% for 4 weeks.'; } },
+      { l: 'Buy a fuel hedge for $60k', d: 'Pay $60k now; the surcharge drops to 15%.',
+        apply(S, e) { S.cash -= 60000; S.st.evcost += 60000; S.mods.push({ k: 'fuel', mult: 1.15, from: S.week * 7, until: (S.week + e.dur) * 7 }); return 'Hedge bought for $60k. Surcharge 15% for 4 weeks.'; } },
+    ],
+  },
+  border: {
+    title: 'Border closure', modes: ['rail', 'truck'],
+    make: (S) => ({ lane: pick(S, ['rail:CKG-DUI', 'rail:KCK-MTY']), dur: rint(S, 2, 6) }),
+    desc: e => `Customs halts trains on the ${laneName(e.lane)} corridor for 2 to 6 weeks. No new bookings on it until it reopens.`,
+    options: [
+      { l: 'Wait at the border', d: 'No extra cost. Trains already on the corridor wait until it reopens.',
+        apply(S, e) { return border(S, e, false); } },
+      { l: 'Pay for expedited customs', d: '$50 per tonne on affected cargo. Each train has a 60% chance to clear in 5 days.',
+        apply(S, e) { return border(S, e, true); } },
+    ],
+  },
+  drivers: {
+    title: 'Driver shortage', modes: ['truck'],
+    make: () => ({ dur: 3 }),
+    desc: () => 'Truck drivers are scarce. Mile Markers Freight can only offer half its usual spot capacity for 3 weeks. Your dedicated fleet is not affected, and a 4-star rating keeps full capacity.',
+    options: [
+      { l: 'Live with half capacity', d: 'Spot trucking capacity falls 50% for 3 weeks.',
+        apply(S, e) { S.mods.push({ k: 'drivers', factor: 0.5, from: S.week * 7, until: (S.week + e.dur) * 7 }); return 'Spot trucking capacity halved for 3 weeks.'; } },
+      { l: 'Fund a $40k driver bonus', d: 'Capacity only falls 25%.',
+        apply(S, e) { S.cash -= 40000; S.st.evcost += 40000; S.mods.push({ k: 'drivers', factor: 0.75, from: S.week * 7, until: (S.week + e.dur) * 7 }); return 'Driver bonus paid. Capacity down 25% for 3 weeks.'; } },
+    ],
+  },
+  surge: {
+    title: 'Demand surge', modes: [],
+    make: (S) => { const ds = [...new Set(classesOf(S).flatMap(c => destsFor(S, c)))]; return { cust: pick(S, ds) }; },
+    desc: e => `${NODES[e.cust].cust || NODES[e.cust].n} in ${NODES[e.cust].n} wants to triple its orders for the next 2 weeks.`,
+    options: [
+      { l: 'Accept every order', d: 'Orders from this customer triple for 2 weeks.',
+        apply(S, e) { S.mods.push({ k: 'surge', cust: e.cust, mult: 3, from: S.week * 7, until: (S.week + 2) * 7 }); return 'Accepted. Expect up to 3× orders for 2 weeks.'; } },
+      { l: 'Ration to 1.5× volume', d: 'Fewer extra orders, but the customer charges a $30k service-failure fee.',
+        apply(S, e) { S.cash -= 30000; S.st.evcost += 30000; S.mods.push({ k: 'surge', cust: e.cust, mult: 1.5, from: S.week * 7, until: (S.week + 2) * 7 }); return 'Rationed. $30k fee paid; orders up 50% for 2 weeks.'; } },
+    ],
+  },
+  cyber: {
+    title: 'Cyberattack on a carrier', modes: ['ocean', 'rail'],
+    make: (S) => ({ mode: pick(S, ['ocean', 'rail']), dur: 2 }),
+    desc: e => `${MODES[e.mode].carrier}'s booking system is down for 2 weeks. Cargo already moving keeps moving, but no new ${MODES[e.mode].n.toLowerCase()} bookings can be made.`,
+    options: [
+      { l: 'Wait for systems to recover', d: `No cost. No new bookings on that mode for 2 weeks.`,
+        apply(S, e) { S.mods.push({ k: 'cyber', mode: e.mode, backup: false, from: S.week * 7, until: (S.week + e.dur) * 7 }); return `${MODES[e.mode].n} bookings frozen for 2 weeks.`; } },
+      { l: 'Activate a backup carrier for $80k', d: 'Pay $80k now; bookings continue at 30% higher rates.',
+        apply(S, e) { S.cash -= 80000; S.st.evcost += 80000; S.mods.push({ k: 'cyber', mode: e.mode, backup: true, from: S.week * 7, until: (S.week + e.dur) * 7 }); return `Backup ${MODES[e.mode].n.toLowerCase()} carrier active at +30% for 2 weeks.`; } },
+    ],
+  },
+  containers: {
+    title: 'Container shortage', modes: ['ocean'],
+    make: () => ({ dur: 3 }),
+    desc: () => 'Empty containers are stuck in the wrong ports. Ocean rates double for 3 weeks.',
+    options: [
+      { l: 'Pay spot rates', d: 'Ocean costs double for 3 weeks.',
+        apply(S, e) { S.mods.push({ k: 'containers', mult: 2, from: S.week * 7, until: (S.week + e.dur) * 7 }); return 'Ocean rates doubled for 3 weeks.'; } },
+      { l: 'Pre-book containers for $50k', d: 'Pay $50k now; ocean costs rise only 20%.',
+        apply(S, e) { S.cash -= 50000; S.st.evcost += 50000; S.mods.push({ k: 'containers', mult: 1.2, from: S.week * 7, until: (S.week + e.dur) * 7 }); return 'Containers secured. Ocean +20% for 3 weeks.'; } },
+    ],
+  },
+  carbon: {
+    title: 'New carbon tax', modes: ['air', 'ocean', 'rail', 'truck'],
+    make: () => ({ rate: 60 }),
+    desc: () => 'Regulators add a carbon price of $60 per tonne of CO2 on every shipment, permanently.',
+    options: [
+      { l: 'Comply', d: 'All shipments pay $60 per tonne of CO2 from now on.',
+        apply(S, e) { S.carbonTax += e.rate; return `Carbon tax now $${S.carbonTax} per tonne of CO2.`; } },
+      { l: 'Invest $150k in efficiency', d: 'Pay $150k now; the tax applies at 75% ($45 per tonne).',
+        apply(S, e) { S.cash -= 150000; S.st.evcost += 150000; S.carbonTax += Math.round(e.rate * 0.75); return `Efficiency programme funded. Carbon tax now $${S.carbonTax} per tonne of CO2.`; } },
+    ],
+  },
+};
+function laneName(lane) { const [a, b] = lane.split(':')[1].split('-'); return NODES[a].n + '–' + NODES[b].n; }
+function portStrike(S, e, divert) {
+  const now = S.week * 7, until = now + e.dur * 7;
+  S.mods.push({ k: 'port', node: e.node, from: now, until });
+  let cost = 0;
+  const r = forLegs(S, l => l.m === 'ocean' && ((l.b === e.node && l.end >= now && l.end < until) || (l.a === e.node && l.start >= now && l.start < until)), (l, sh, i) => {
+    sh._now = now;
+    if (divert) { cost += 120 * sh.t; shift(sh, i, 3); }
+    else { const d = l.b === e.node ? until - l.end + 0.5 : until - l.start; shift(sh, i, d); }
+  });
+  if (divert) { S.cash -= cost; S.st.evcost += cost; return `${r.n} shipments diverted for ${money(cost)}. ${NODES[e.node].n} stays closed for ${e.dur} weeks.`; }
+  return `${r.n} shipments wait. ${NODES[e.node].n} is closed for ${e.dur} weeks.`;
+}
+function typhoon(S, pay) {
+  const now = S.week * 7, until = now + 7;
+  S.mods.push({ k: 'typhoon', lands: ['CN', 'VN'], from: now, until });
+  let cost = 0, escaped = 0;
+  const r = forLegs(S, (l) => l.m !== 'truck' && ['CN', 'VN'].includes(NODES[l.a].land) && l.start >= now && l.start < until && !(l.m === 'air' && (l.express || stars(S, 'jet') >= 4)), (l, sh, i) => {
+    sh._now = now;
+    if (pay) { cost += 60 * sh.t; if (rand(S) < 0.5) { escaped++; return false; } }
+    shift(sh, i, until - l.start);
+  });
+  if (pay) { S.cash -= cost; S.st.evcost += cost; return `Paid ${money(cost)}. ${escaped} shipments got out; ${r.n} are held for the storm.`; }
+  return `${r.n} shipments held until the typhoon passes.`;
+}
+function border(S, e, pay) {
+  const now = S.week * 7, until = now + e.dur * 7;
+  S.mods.push({ k: 'border', lane: e.lane, from: now, until });
+  let cost = 0, cleared = 0;
+  const r = forLegs(S, l => l.lane === e.lane && l.start < until, (l, sh, i) => {
+    sh._now = now;
+    let d = until - Math.max(l.start, now);
+    if (pay) { cost += 50 * sh.t; if (rand(S) < 0.6) { d = Math.min(d, 5); cleared++; } }
+    if (d > 0) shift(sh, i, d);
+  });
+  if (pay) { S.cash -= cost; S.st.evcost += cost; return `Paid ${money(cost)}. ${cleared} of ${r.n} trains clear in 5 days. The corridor reopens after ${e.dur} weeks.`; }
+  return `${r.n} trains wait at the border. The corridor reopens after ${e.dur} weeks.`;
+}
+function rollEvent(S) {
+  const sc = scn(S), w = S.week;
+  let k = null, params = null;
+  if (sc.script && sc.script[w]) { k = sc.script[w].k; params = sc.script[w]; }
+  else if (S.queued) { k = S.queued; S.queued = null; }
+  else if (sc.events.length && w > 0 && rand(S) < S.freq) {
+    const day = w * 7;
+    const pool = sc.events.filter(x => {
+      if (x === 'canal') return !mod1(S, 'canal', day);
+      if (x === 'carbon') return S.carbonTax < 120 && !sc.carbon;
+      if (['fuel', 'drivers', 'containers', 'typhoon'].includes(x)) return !mod1(S, x, day);
+      if (x === 'cyber') return !mod1(S, 'cyber', day);
+      return true;
+    });
+    if (pool.length) k = pick(S, pool);
+  }
+  if (!k) return;
+  const E = EVENTS[k];
+  S.event = Object.assign({ k }, E.make(S, params));
+}
+function chooseEvent(S, idx) {
+  if (!S.event) return null;
+  const E = EVENTS[S.event.k], opt = E.options[idx];
+  if (!opt) return null;
+  const msg = opt.apply(S, S.event);
+  log(S, 'event', `${E.title}: chose "${opt.l}". ${msg}`);
+  S.event = null;
+  return msg;
+}
+
+// ---------- Weekly cycle ----------
+function startWeek(S) {
+  const sc = scn(S);
+  S.used = { air: 0, ocean: 0, rail: 0, truck: 0, block: 0, ded: 0 };
+  if (sc.carbon && sc.carbon[S.week] != null) { S.carbonTax = sc.carbon[S.week]; if (S.week) log(S, 'carbon', `Carbon tax rises to $${S.carbonTax} per tonne of CO2`); }
+  S.mods = S.mods.filter(m => m.until > S.week * 7);
+  genOrders(S);
+  rollEvent(S);
+  if (S.week > 0 && S.week % 13 === 0) quarterlyReview(S);
+}
+function deliver(S, sh) {
+  sh.done = true;
+  const last = sh.legs.length ? sh.legs[sh.legs.length - 1].end : sh.plannedArr;
+  sh.arr = last; sh.arrWeek = Math.floor(last / 7);
+  S.st.freight += sh.cost + sh.stockCost; S.st.co2 += sh.co2;
+  if (sh.kind === 'stock') {
+    const dc = S.dcs[sh.reg];
+    dc.stock[sh.cls] = (dc.stock[sh.cls] || 0) + sh.t;
+    dc.val[sh.cls] = (dc.val[sh.cls] || 0) + 0; // freight already counted in KPI cost when it lands
+    log(S, 'arrive', `${sh.t} t ${CLASSES[sh.cls].n} arrived at ${NODES[sh.dest].n} DC`);
+    return;
+  }
+  const ord = S.orders.find(o => o.id === sh.order);
+  const shelf = shelfOf(S, sh.cls);
+  const spoiled = !!shelf && (last - sh.dispatch) > shelf;
+  const { late, allow, rev, pen } = settle(S, ord, sh.arrWeek, spoiled);
+  S.cash += rev - pen;
+  S.st.revenue += rev; S.st.pen += pen; S.st.allow += allow; S.st.short = (S.st.short || 0) + (allow - rev); S.st.del++; S.st.tonnes += sh.t; S.st.base += ord.baseCo2;
+  const ok = late === 0 && !spoiled;
+  if (ok) S.st.ontime++;
+  if (sh.affected) { S.st.aff++; if (ok) S.st.affOk++; }
+  ord.status = 'delivered'; ord.late = late; ord.spoiled = spoiled; ord.rev = rev; ord.pen = pen;
+  const what = spoiled ? 'spoiled on arrival' : late ? `${late} week${late > 1 ? 's' : ''} late` : 'on time';
+  log(S, 'deliver', `Order #${ord.id} delivered to ${NODES[ord.dest].n} ${what}`, rev - pen);
+}
+function endWeek(S) {
+  if (S.over) return;
+  if (S.event) return { ok: false, why: 'Resolve the disruption card first' };
+  if (S.review) S.review = null;
+  const d1 = (S.week + 1) * 7;
+  // fixed weekly costs
+  const C = S.carriers;
+  let fees = C.jet.block * FEES.block + C.mm.trailers * FEES.trailer;
+  let hold = 0;
+  for (const r in S.dcs) { fees += FEES.dc; for (const c in S.dcs[r].stock) hold += S.dcs[r].stock[c] * FEES.hold; }
+  fees += hold;
+  let credit = 0;
+  if (C.mm.trailers && S.used.ded >= C.mm.trailers * 10) credit = C.mm.trailers * 300;
+  S.cash -= fees - credit; S.st.fees += fees - credit;
+  if (fees) log(S, 'fees', `Weekly contracts, distribution centres and storage${credit ? `; backhaul credit ${money(credit)}` : ''}`, -(fees - credit));
+  // deliveries
+  activeShips(S).forEach(sh => {
+    const last = sh.legs.length ? sh.legs[sh.legs.length - 1].end : sh.plannedArr;
+    if (last < d1) deliver(S, sh);
+  });
+  // stale orders
+  S.orders.forEach(o => {
+    if (o.status === 'open' && S.week >= o.due + 4) {
+      const ct = CLASSES[o.cls], allow = o.allowT * o.t;
+      const pen = Math.min(1, 4 * ct.pen * (scn(S).penaltyMult || 1)) * allow;
+      o.status = 'cancelled'; o.pen = pen;
+      S.cash -= pen; S.st.pen += pen; S.st.cancelled++;
+      log(S, 'cancel', `Order #${o.id} cancelled by ${NODES[o.dest].n} after 4 weeks overdue`, -pen);
+    }
+  });
+  // demand history (tonnes ordered this week per region, storable classes)
+  ['EU', 'NA', 'BR'].forEach(r => {
+    const t = S.orders.filter(o => o.week === S.week && NODES[o.dest].reg === r && CLASSES[o.cls].dc).reduce((s, o) => s + o.t, 0);
+    S.demand[r].push(t);
+  });
+  // inventory health sample
+  const regs = Object.keys(S.dcs);
+  if (regs.length) {
+    const vals = regs.map(r => {
+      const stock = Object.values(S.dcs[r].stock).reduce((a, b) => a + b, 0);
+      const h = S.demand[r].slice(-6); const avg = Math.max(5, h.reduce((a, b) => a + b, 0) / Math.max(1, h.length));
+      const cover = stock / avg;
+      return cover < 0.5 ? 60 + 80 * cover : cover <= 3 ? 100 : Math.max(0, 100 - 20 * (cover - 3));
+    });
+    S.st.inv.push(vals.reduce((a, b) => a + b, 0) / vals.length);
+  } else S.st.inv.push(75);
+  // carrier ratings
+  const airT = S.used.air + S.used.block, truckT = S.used.truck + S.used.ded;
+  const jet = C.jet, mm = C.mm;
+  let dj = 0, dm = 0;
+  if (jet.block) dj += S.used.block >= jet.block * 0.8 ? 0.15 : S.used.block < jet.block * 0.3 ? -0.05 : 0;
+  if (airT >= 20) dj += 0.05;
+  if (mm.trailers) dm += S.used.ded >= mm.trailers * 16 ? 0.15 : S.used.ded < mm.trailers * 6 ? -0.05 : 0;
+  if (truckT >= 40) dm += 0.05;
+  if (S.cash < 0) { dj -= 0.5; dm -= 0.5; }
+  jet.stars = clamp(Math.round((jet.stars + dj) * 100) / 100, 1, 5);
+  mm.stars = clamp(Math.round((mm.stars + dm) * 100) / 100, 1, 5);
+  const k = kpis(S);
+  S.hist.push({ w: S.week, cash: Math.round(S.cash), score: k.score });
+  S.week++;
+  const sc = scn(S);
+  if (S.cash < 0) { S.over = 'bankrupt'; log(S, 'end', 'Cash ran out. The board ends your tenure.'); return { ok: true }; }
+  if (S.week >= sc.weeks) {
+    // Cargo still moving lands on its current schedule so every booked order counts in the final score.
+    const moving = activeShips(S);
+    if (moving.length) log(S, 'end', `${moving.length} shipment${moving.length > 1 ? 's' : ''} still in transit settled on schedule for the final score`);
+    moving.sort((a, b) => a.legs.length && b.legs.length ? a.legs[a.legs.length - 1].end - b.legs[b.legs.length - 1].end : 0).forEach(sh => deliver(S, sh));
+    S.over = 'done';
+    log(S, 'end', `Scenario complete. Final score ${kpis(S).score}.`);
+    return { ok: true };
+  }
+  startWeek(S);
+  return { ok: true };
+}
+
+// ---------- KPIs ----------
+function kpis(S) {
+  const st = S.st;
+  const n = st.del + st.cancelled;
+  const otifPct = n ? st.ontime / n : 1;
+  const otif = n ? clamp((otifPct - 0.5) * 200, 0, 100) : 100;
+  const costNum = st.freight + st.fees + st.pen + st.evcost + (st.short || 0);
+  const ratio = st.allow ? costNum / st.allow : 0.8;
+  const cost = st.allow ? clamp((1.25 - ratio) / 0.55 * 100, 0, 100) : 80;
+  const cr = st.base ? st.co2 / st.base : 1;
+  const co2 = st.base ? clamp(100 - (cr - 1) * 50, 0, 100) : 100;
+  const inv = st.inv.length ? st.inv.reduce((a, b) => a + b, 0) / st.inv.length : 75;
+  const res = st.aff ? 100 * st.affOk / st.aff : 100;
+  const W = S.weights, wsum = Object.values(W).reduce((a, b) => a + b, 0) || 1;
+  const vals = { otif, cost, co2, inv, res };
+  const score = Math.round(Object.keys(vals).reduce((s, k) => s + vals[k] * (W[k] || 0), 0) / wsum);
+  return { otif: Math.round(otif), cost: Math.round(cost), co2: Math.round(co2), inv: Math.round(inv), res: Math.round(res), score,
+    raw: { otifPct, ratio, cr, costNum, n, aff: st.aff } };
+}
+function grade(v) { return v >= 85 ? 'A' : v >= 70 ? 'B' : v >= 55 ? 'C' : v >= 40 ? 'D' : 'F'; }
+function quarterlyReview(S) {
+  const k = kpis(S), now = S.week * 7, until = now + 13 * 7;
+  const items = [];
+  // CFO
+  if (k.cost >= 70) { S.cash += 200000; items.push({ who: 'CFO', kpi: 'cost', g: grade(k.cost), fx: 'Budget top-up of $200k' }); }
+  else if (k.cost < 45) { S.mods.push({ k: 'aircost', mult: 1.25, from: now, until }); items.push({ who: 'CFO', kpi: 'cost', g: grade(k.cost), fx: 'Cost freeze: spot air costs 25% more next quarter (Express exempt)' }); }
+  else items.push({ who: 'CFO', kpi: 'cost', g: grade(k.cost), fx: 'No change' });
+  // Customers
+  if (k.otif >= 80) { S.mods.push({ k: 'penalty', mult: 0.75, from: now, until }); items.push({ who: 'Customers', kpi: 'otif', g: grade(k.otif), fx: 'Preferred supplier: late penalties 25% lower next quarter' }); }
+  else if (k.otif < 50) { S.mods.push({ k: 'penalty', mult: 1.5, from: now, until }); items.push({ who: 'Customers', kpi: 'otif', g: grade(k.otif), fx: 'Penalty clause: late penalties 50% higher next quarter' }); }
+  else items.push({ who: 'Customers', kpi: 'otif', g: grade(k.otif), fx: 'No change' });
+  // Board / sustainability
+  if (k.co2 >= 75) { S.mods.push({ k: 'green', from: now, until }); items.push({ who: 'Board', kpi: 'co2', g: grade(k.co2), fx: 'Green-freight subsidy: rail and ocean 10% cheaper next quarter' }); }
+  else if (k.co2 < 45) { S.mods.push({ k: 'levy', rate: 80, from: now, until }); items.push({ who: 'Board', kpi: 'co2', g: grade(k.co2), fx: 'Emissions levy: extra $80 per tonne of CO2 next quarter' }); }
+  else items.push({ who: 'Board', kpi: 'co2', g: grade(k.co2), fx: 'No change' });
+  // CEO / risk
+  if (k.res >= 80 && S.st.aff) { S.cash += 100000; items.push({ who: 'CEO', kpi: 'res', g: grade(k.res), fx: 'Risk fund of $100k for strong recovery' }); }
+  else items.push({ who: 'CEO', kpi: 'res', g: grade(k.res), fx: S.st.aff ? 'No change' : 'No disruptions tested you yet' });
+  S.review = { week: S.week, q: S.week / 13, k, items };
+  S.reviews.push(S.review);
+  log(S, 'review', `Quarter ${S.week / 13} stakeholder review: ` + items.map(i => `${i.who} ${i.g} (${i.fx})`).join('; '));
+}
+
+// ---------- Queries ----------
+function eta(S, sh) {
+  const now = S.week * 7;
+  if (!sh.legs.length) return sh.plannedArr;
+  let hidden = 0;
+  sh.legs.forEach(l => { if (l.start > now) hidden += l.risk; });
+  return sh.legs[sh.legs.length - 1].end - hidden;
+}
+function position(S, sh) {
+  const now = S.week * 7;
+  if (!sh.legs.length) return { i: -1, f: 1 };
+  for (let i = 0; i < sh.legs.length; i++) {
+    const l = sh.legs[i];
+    if (now < l.start) return { i, f: 0, waiting: true };
+    if (now < l.end) return { i, f: clamp((now - l.start) / (l.end - l.start), 0, 1) };
+  }
+  return { i: sh.legs.length - 1, f: 1 };
+}
+function money(x) {
+  const s = x < 0 ? '−' : '', a = Math.abs(x);
+  if (a >= 1e6) return s + '$' + (a / 1e6).toFixed(2) + 'M';
+  if (a >= 1e4) return s + '$' + Math.round(a / 1e3) + 'k';
+  if (a >= 1e3) return s + '$' + (a / 1e3).toFixed(1) + 'k';
+  return s + '$' + Math.round(a);
+}
+function logCSV(S) {
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  return ['Week,Type,Detail,Cash effect ($)'].concat(S.log.map(r => [r.w, r.kind, q(r.msg), r.amt == null ? '' : r.amt].join(','))).join('\n');
+}
+
+G.FL = {
+  NODES, REGIONS, DCS, MODES, OCEAN, RAIL, CLASSES, SCENARIOS, EVENTS, DEFAULT_WEIGHTS, KPI_NAMES, FEES, ALL_EVENTS,
+  newGame, orderOptions, preview, book, stockOptions, bookStock, openDC, setContract, chooseEvent, endWeek, kpis, grade,
+  forecast, eta, position, money, logCSV, spotCap, classesOf, originsFor, destsFor, shelfOf, carbonRate, laneName, mods: (S, k) => mods(S, k, S.week * 7),
+  scenario: scn, candidatePaths,
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script id="ui">
+/* Freightline UI: renders the game for phones and desktops. Depends on window.FL from the engine. */
+(function () {
+'use strict';
+const FL = window.FL, N = FL.NODES, money = FL.money;
+const app = document.getElementById('app');
+const KEY = 'freightline-save-v1', BEST = 'freightline-best-v1';
+const store = {
+  get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
+  del(k) { try { window.localStorage.removeItem(k); } catch (e) { /* storage unavailable */ } },
+};
+let S = null;
+const ui = { tab: 'orders', sheet: null, toast: null, view: 'world', express: false, coachOff: {}, seed: '' };
+let toastTimer = null;
+const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MODE_COL = { air: 'var(--air)', ocean: 'var(--ocean)', rail: 'var(--rail)', truck: 'var(--truck)' };
+const wk = w => 'Week ' + (w + 1);
+const tonnes = kg => (kg / 1000 >= 100 ? Math.round(kg / 1000) : (kg / 1000).toFixed(1)) + ' t CO₂';
+
+function save() { if (S) store.set(KEY, JSON.stringify(S)); }
+function loadSave() {
+  const t = store.get(KEY); if (!t) return null;
+  try { const s = JSON.parse(t); if (s && s.v === 1 && FL.SCENARIOS.some(x => x.id === s.scn)) return s; } catch (e) { /* corrupt save */ }
+  return null;
+}
+function bests() { try { return JSON.parse(store.get(BEST) || '{}') || {}; } catch (e) { return {}; } }
+function toast(msg) {
+  ui.toast = msg; clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { ui.toast = null; render(); }, 4500);
+}
+
+// ---------- Start screen ----------
+function startScreen() {
+  const saved = loadSave(), b = bests();
+  return `<div class="start">
+    <div class="brand big">${logo()}<div><h1>Freightline</h1><p>Run a global supply chain by air, ocean, rail and truck.</p></div></div>
+    ${saved && !saved.over ? `<div class="card cont"><div><b>Continue</b><div class="muted">${esc(FL.SCENARIOS.find(s => s.id === saved.scn).name)} · ${wk(saved.week)} of ${FL.SCENARIOS.find(s => s.id === saved.scn).weeks} · ${money(saved.cash)}</div></div><button class="btn primary" data-a="continue">Continue</button></div>` : ''}
+    <div class="card seed"><label for="seed"><b>Team code</b> <span class="muted">(optional)</span></label>
+      <div class="muted small">Teams that enter the same code get the same orders and disruptions, so scores are comparable.</div>
+      <input id="seed" inputmode="numeric" maxlength="9" placeholder="Random" value="${esc(ui.seed)}" data-c="seed"></div>
+    <h2 class="sec">Scenarios</h2>
+    ${FL.SCENARIOS.map(sc => `<div class="card scn">
+      <div class="scn-h"><span class="num">${sc.id}</span><div><b>${esc(sc.name)}</b><div class="muted small">${sc.weeks} weeks · ${esc(sc.lesson)}</div></div></div>
+      <p>${esc(sc.brief)}</p>
+      <div class="row"><span class="muted small">${b[sc.id] != null ? 'Best score ' + b[sc.id] : 'Not played yet'}</span><button class="btn primary" data-a="start" data-id="${sc.id}">Play</button></div>
+    </div>`).join('')}
+    <p class="muted small foot">Jet Stream and Mile Markers Freight are the featured carriers. Every company, customer and figure in the game is invented or simplified for training.</p>
+  </div>`;
+}
+function logo() {
+  return `<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="var(--accent)"/><path d="M8 26h24M8 26l4-10h10l4 10M22 16l6-6 4 2-5 6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="29" r="2" fill="#fff"/><circle cx="27" cy="29" r="2" fill="#fff"/></svg>`;
+}
+
+// ---------- Frame ----------
+function header() {
+  const sc = FL.scenario(S), k = FL.kpis(S);
+  return `<header>
+    <div class="brand">${logo()}<div><b>Freightline</b><div class="muted small">${esc(sc.name)}</div></div></div>
+    <div class="hstats">
+      <div><span class="muted small">Week</span><b>${Math.min(S.week + 1, sc.weeks)}/${sc.weeks}</b></div>
+      <div><span class="muted small">Cash</span><b class="${S.cash < 100000 ? 'neg' : ''}">${money(S.cash)}</b></div>
+      <div><span class="muted small">Score</span><b>${k.score}</b></div>
+      <button class="icon" data-a="sheet" data-s="settings" aria-label="Settings and facilitator controls">${gear()}</button>
+    </div>
+  </header>`;
+}
+function gear() { return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.4h-4L10.7 6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.6h4l.3-2.6a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>`; }
+const TABS = [['orders', 'Orders'], ['map', 'Map'], ['ships', 'In transit'], ['network', 'Network'], ['score', 'Score']];
+function tabbar() {
+  const open = S.orders.filter(o => o.status === 'open').length;
+  return `<nav class="tabs">${TABS.map(([id, l]) => `<button class="${ui.tab === id ? 'on' : ''}" data-a="tab" data-t="${id}">${l}${id === 'orders' && open ? `<span class="badge">${open}</span>` : ''}</button>`).join('')}</nav>`;
+}
+function footer() {
+  if (S.over) return '';
+  const open = S.orders.filter(o => o.status === 'open').length;
+  return `<div class="endbar"><div class="muted small">${open ? `${open} order${open > 1 ? 's' : ''} not booked` : 'All orders booked'}</div>
+    <button class="btn primary" data-a="end" ${S.event ? 'disabled' : ''}>End ${wk(S.week).toLowerCase()} →</button></div>`;
+}
+
+// ---------- Orders tab ----------
+function coach() {
+  const sc = FL.scenario(S);
+  if (!sc.tutorial || ui.coachOff[S.week]) return '';
+  const tips = [
+    'Each card is an order from a customer. Tap one to compare routes. Air is fast and expensive; ocean is cheap and slow; rail sits in between; trucks do the first and last mile.',
+    'Book orders before you tap End week. An order that is still waiting after its due week costs penalties, and after 4 weeks the customer cancels it.',
+    'Open the Map tab to watch your cargo move. Tap a dot to see its route and arrival date.',
+    'The Score tab shows the five measures the board judges you on. Cheap is good, but late is expensive.',
+    'Try the Network tab: a Jet Stream block-space contract makes regular air freight cheaper, but you pay for it every week.',
+  ];
+  const t = tips[Math.min(S.week, tips.length - 1)];
+  return `<div class="coach"><b>Tip</b><p>${esc(t)}</p><button class="link" data-a="coachoff">Got it</button></div>`;
+}
+function alerts() {
+  const day = S.week * 7, list = [];
+  const seen = new Set();
+  S.mods.forEach(m => {
+    if (m.from > day || m.until <= day) return;
+    const left = Math.ceil((m.until - day) / 7);
+    const w = `${left} wk left`;
+    let t = null;
+    if (m.k === 'canal') t = `Suez Canal closed · ${w}`;
+    if (m.k === 'port') t = `${N[m.node].n} port closed · ${w}`;
+    if (m.k === 'typhoon') t = `Typhoon: southern China and Vietnam · ${w}`;
+    if (m.k === 'fuel') t = `Fuel surcharge +${Math.round((m.mult - 1) * 100)}% air and truck · ${w}`;
+    if (m.k === 'border') t = `${FL.laneName(m.lane)} rail closed · ${w}`;
+    if (m.k === 'drivers') t = `Truck spot capacity −${Math.round((1 - m.factor) * 100)}% · ${w}`;
+    if (m.k === 'surge') t = `${N[m.cust].n} demand ×${m.mult} · ${w}`;
+    if (m.k === 'cyber') t = `${FL.MODES[m.mode].carrier} ${m.backup ? 'on backup carrier (+30%)' : 'bookings frozen'} · ${w}`;
+    if (m.k === 'containers') t = `Ocean rates +${Math.round((m.mult - 1) * 100)}% · ${w}`;
+    if (m.k === 'aircost') t = `CFO cost freeze: spot air +25% · ${w}`;
+    if (m.k === 'penalty') t = `Late penalties ${m.mult < 1 ? '−25%' : '+50%'} · ${w}`;
+    if (m.k === 'green') t = `Green subsidy: rail and ocean −10% · ${w}`;
+    if (m.k === 'levy') t = `Emissions levy +$${m.rate}/t CO₂ · ${w}`;
+    if (t && !seen.has(t)) { seen.add(t); list.push(t); }
+  });
+  const ct = FL.carbonRate(S, day);
+  if (ct) list.push(`Carbon price $${ct} per tonne of CO₂`);
+  if (!list.length) return '';
+  return `<div class="alerts">${list.map(t => `<span class="chip warn">${esc(t)}</span>`).join('')}</div>`;
+}
+function forecastCard() {
+  const f = FL.forecast(S);
+  if (!f.length) return '';
+  const max = Math.max(...f.map(r => r.hi), 1);
+  return `<div class="card"><div class="row"><b>Demand forecast</b><span class="muted small">tonnes ordered per week</span></div>
+    <div class="fc">${f.map(r => `<div class="fc-row"><span class="small">${wk(r.week)}</span>
+      <div class="fc-bar"><span class="band" style="left:${r.lo / max * 100}%;width:${(r.hi - r.lo) / max * 100}%"></span><span class="mid" style="left:${r.total / max * 100}%"></span></div>
+      <span class="small num">${Math.round(r.lo)}–${Math.round(r.hi)}</span></div>`).join('')}</div>
+    <div class="muted small">Band shows the likely range. ${FL.scenario(S).peak ? 'A seasonal peak is coming: watch the bars grow.' : ''}</div></div>`;
+}
+function orderCard(o) {
+  const c = FL.CLASSES[o.cls], left = o.due - S.week;
+  const due = left < 0 ? `<span class="neg">${-left} wk overdue</span>` : left === 0 ? '<span class="warn-t">Due this week</span>' : `Due ${wk(o.due)} · in ${left} wk`;
+  return `<button class="card order" data-a="book" data-id="${o.id}">
+    <div class="row"><span class="cls cls-${o.cls}">${esc(c.n)}</span><span class="muted small">#${o.id}</span></div>
+    <div class="route"><b>${esc(N[o.origin].n)}</b> → <b>${esc(N[o.dest].n)}</b></div>
+    <div class="row small"><span>${o.t} t · pays ${money(o.allowT * o.t)}</span><span>${due}</span></div>
+  </button>`;
+}
+function ordersTab() {
+  const open = S.orders.filter(o => o.status === 'open').sort((a, b) => a.due - b.due || a.id - b.id);
+  return `${coach()}${alerts()}
+    <h2 class="sec">Open orders</h2>
+    ${open.length ? `<div class="grid">${open.map(orderCard).join('')}</div>` : '<div class="card muted">No open orders. Check the forecast, top up stock, or end the week.</div>'}
+    ${forecastCard()}`;
+}
+
+// ---------- Booking sheet ----------
+function legChain(legs, origin) {
+  if (!legs.length) return `<div class="chain"><span class="code">${origin}</span></div>`;
+  let h = `<div class="chain"><span class="code">${legs[0].a}</span>`;
+  legs.forEach(l => { h += `<span class="leg" style="--c:${MODE_COL[l.m]}">${FL.MODES[l.m].n}</span><span class="code">${l.b}</span>`; });
+  return h + '</div>';
+}
+function optionCard(o, ord, action, extra) {
+  const pv = ord ? FL.preview(S, ord.id, o) : null;
+  const margin = pv ? pv.net : null;
+  const status = !ord ? '' : o.tags.includes('Spoils') ? '<span class="neg">Spoils in transit</span>' : o.onTime ? '<span class="pos">On time</span>' : `<span class="neg">${o.lateBy} wk late</span>`;
+  const tags = o.tags.filter(t => t !== 'Express').map(t => `<span class="chip ${t === 'Spoils' || t.includes('closed') || t.includes('hold') ? 'warn' : ''}">${esc(t)}</span>`).join('');
+  return `<div class="card opt ${o.ok ? '' : 'dis'}">
+    <div class="row"><b>${esc(o.label)}</b>${status}</div>
+    ${legChain(o.legs, ord ? ord.dest : '')}
+    <div class="stats">
+      <div><span class="muted small">Cost</span><b>${money(o.cost)}</b>${margin != null ? `<span class="small ${margin >= 0 ? 'pos' : 'neg'}">${margin >= 0 ? '+' : ''}${money(margin)} profit</span>` : ''}</div>
+      <div><span class="muted small">Arrives</span><b>${wk(o.arrWeek)}</b><span class="small muted">${o.days.toFixed(1)} days</span></div>
+      <div><span class="muted small">CO₂</span><b>${tonnes(o.co2)}</b></div>
+    </div>
+    ${tags ? `<div class="tags">${tags}</div>` : ''}
+    ${o.ok ? `<button class="btn primary full" data-a="${action}" data-k="${esc(o.key)}" ${extra || ''}>Book</button>` : `<div class="why">${esc(o.why)}</div>`}
+  </div>`;
+}
+function bookSheet(id) {
+  const ord = S.orders.find(o => o.id === id);
+  if (!ord || ord.status !== 'open') return '<p>This order is no longer open.</p>';
+  const c = FL.CLASSES[ord.cls], sh = FL.shelfOf(S, ord.cls);
+  const opts = FL.orderOptions(S, id, { express: ui.express });
+  if (FL.scenario(S).tutorial) {
+    const best = opts.filter(o => o.ok && o.onTime).sort((a, b) => a.cost - b.cost)[0];
+    if (best && !best.tags.includes('Best on-time profit')) best.tags.unshift('Best on-time profit');
+  }
+  const hasAir = opts.some(o => o.legs.some(l => l.m === 'air'));
+  const left = ord.due - S.week;
+  return `<h3>${esc(c.n)} · ${ord.t} t <span class="muted small">#${ord.id}</span></h3>
+    <p><b>${esc(N[ord.origin].n)}</b> → <b>${esc(N[ord.dest].n)}</b> <span class="muted">(${esc(N[ord.dest].cust || '')})</span></p>
+    <div class="facts">
+      <div><span class="muted small">Due</span><b>${wk(ord.due)}</b><span class="small muted">${left < 0 ? -left + ' wk overdue' : left === 0 ? 'this week' : 'in ' + left + ' wk'}</span></div>
+      <div><span class="muted small">Pays if on time</span><b>${money(ord.allowT * ord.t)}</b><span class="small muted">${money(ord.allowT)}/t</span></div>
+      <div><span class="muted small">If late</span><b>−${Math.round(c.pen * 100 * (FL.scenario(S).penaltyMult || 1))}%/wk</b><span class="small muted">${sh ? 'shelf life ' + sh + ' days' : c.seasonal ? 'seasonal' : 'of the price'}</span></div>
+    </div>
+    <p class="muted small">${esc(c.note)}. Late deliveries earn only the price of the slower service, minus the penalty. Profit shown assumes no delays.</p>
+    ${hasAir ? `<label class="toggle"><input type="checkbox" data-c="express" ${ui.express ? 'checked' : ''}> <span><b>Jet Stream Express</b> · guaranteed space, no delay risk, flies through typhoons. Double the air rate.</span></label>` : ''}
+    ${opts.map(o => optionCard(o, ord, 'dobook', `data-id="${ord.id}"`)).join('')}
+    <p class="muted small">Delivery risk is hidden: ocean, rail and truck legs can still slip a few days. Air is the most reliable.</p>`;
+}
+
+// ---------- Stock sheet ----------
+function stockSheet(p) {
+  const reg = p.reg;
+  const classes = FL.classesOf(S).filter(c => FL.CLASSES[c].dc && FL.destsFor(S, c).some(d => N[d].reg === reg));
+  if (!classes.length) return `<p>No cargo in this scenario can be stocked in ${esc(FL.REGIONS[reg])}.</p>`;
+  if (!classes.includes(p.cls)) p.cls = classes[0];
+  const origins = FL.originsFor(S, p.cls);
+  if (!origins.includes(p.origin)) p.origin = origins[0];
+  const opts = FL.stockOptions(S, reg, p.cls, p.origin, p.t, { express: false });
+  const dc = S.dcs[reg];
+  const stock = Object.entries(dc.stock).filter(([, v]) => v > 0).map(([c, v]) => `${FL.CLASSES[c].n} ${Math.round(v)} t`).join(', ') || 'empty';
+  return `<h3>Send stock to ${esc(N[FL.DCS[reg]].n)}</h3>
+    <p class="muted small">On hand: ${esc(stock)}. Stock lets you fill ${esc(FL.REGIONS[reg])} orders by truck in a day or two. Storage costs $${FL.FEES.hold}/t a week.</p>
+    <div class="form">
+      <label>Cargo<select data-c="stock-cls">${classes.map(c => `<option value="${c}" ${c === p.cls ? 'selected' : ''}>${esc(FL.CLASSES[c].n)}</option>`).join('')}</select></label>
+      <label>From<select data-c="stock-origin">${origins.map(o => `<option value="${o}" ${o === p.origin ? 'selected' : ''}>${esc(N[o].n)}</option>`).join('')}</select></label>
+      <label>Tonnes<select data-c="stock-t">${[10, 20, 30, 40, 60, 80].map(t => `<option ${t === p.t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    </div>
+    ${opts.map(o => optionCard(o, null, 'dostock')).join('')}`;
+}
+
+// ---------- Map ----------
+const LAND = [
+  [[-168,66],[-140,70],[-95,72],[-80,63],[-64,60],[-56,52],[-66,45],[-70,41],[-76,35],[-81,31],[-80,25],[-82,28],[-84,30],[-90,29],[-97,27],[-97,22],[-94,18],[-87,21],[-88,16],[-83,10],[-79,9],[-80,8],[-85,11],[-92,15],[-105,20],[-110,24],[-112,30],[-115,32],[-117,33],[-121,36],[-124,40],[-124,46],[-123,49],[-130,55],[-140,59],[-152,58],[-165,60]],
+  [[-79,9],[-72,12],[-62,10],[-52,5],[-50,0],[-35,-5],[-39,-15],[-41,-22],[-48,-26],[-53,-34],[-58,-38],[-65,-42],[-68,-50],[-70,-55],[-74,-50],[-73,-40],[-71,-30],[-70,-18],[-76,-14],[-81,-5],[-80,0],[-77,4]],
+  [[-10,36],[-9,43],[-2,43.5],[-5,48],[2,51],[8,54],[10,57],[5,62],[15,69],[30,70],[40,67],[60,70],[80,73],[105,77],[140,72],[160,70],[180,68],[180,65],[160,60],[155,50],[142,46],[135,43],[130,42],[127,38],[126,35],[121,31],[122,25],[117,23],[110,21],[108,17],[109,12],[105,9],[103,10],[100,13],[100,8],[103,1.5],[98,8],[98,16],[94,17],[92,22],[88,22],[80,15],[78,8],[73,17],[72,21],[67,25],[60,25],[57,22],[52,16],[43,13],[39,21],[35,28],[34,31],[36,36],[30,37],[26,38],[26,40],[29,41],[40,41],[41,43],[30,46],[23,44],[24,38],[22,37],[19,42],[13,45],[16,41],[15,38],[12,42],[8,44],[3,43],[0,39],[-6,36]],
+  [[-17,21],[-16,12],[-8,5],[3,6],[9,4],[9,-1],[13,-6],[12,-17],[15,-27],[18,-34],[25,-34],[32,-28],[35,-24],[40,-15],[40,-10],[39,-5],[43,-1],[51,11],[43,12],[38,18],[34,27],[32,31],[25,32],[20,31],[10,33],[10,37],[3,37],[-5,36],[-10,30],[-13,27]],
+  [[114,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[153,-27],[150,-37],[141,-38],[135,-35],[129,-31],[115,-34]],
+  [[-5,50],[1.5,51],[0,53],[-2,57],[-5,58.5],[-6,56],[-3,54.5],[-5,52]],
+  [[130,31],[135,34],[140,35],[142,40],[141,45],[139,42],[133,35]],
+  [[95,5],[106,-6],[104,-5],[98,1]], [[109,1],[117,7],[119,1],[116,-4],[110,-3]], [[105,-6],[114,-8],[112,-7]],
+  [[44,-25],[47,-25],[50,-15],[49,-12],[44,-16]],
+  [[-50,60],[-42,60],[-20,70],[-20,80],[-60,82],[-70,77],[-55,68]],
+];
+// Sea lanes as [lat, lon] waypoints, written from the first node in the lane key to the second.
+const W = { SGP: [1.2, 104], MAL: [5.8, 95], LKA: [5.5, 80.5], ARB: [13, 52], BAB: [12.6, 43.4], RED: [20, 38.5], SUZ: [30, 32.6], CRT: [34, 24], GIB: [36, -6], FIN: [43.5, -10], BRT: [48.5, -5.5], CHN: [50.5, 0.5],
+  CAPE: [-35.5, 20], IO1: [-10, 80], IO2: [-30, 42], AT1: [-22, 4], AT2: [0, -12], AT3: [20, -22], AT4: [36, -14], SA1: [-28, -20], BRZ: [-5, -33], BRE: [-14, -36.5], SSE: [-25.5, -44.5], NAT: [8, -52], CAR: [12, -70],
+  PANP: [8.5, -79.8], PANC: [9.6, -79.9], CB1: [17, -75], CB2: [25, -74], SCS: [9, 109], SZS: [20, 115], P1: [28, 140], P2: [38, 175], P3: [36, -140], PP1: [22, 150], PP2: [15, -150], PP3: [12, -100], MXP: [15, -97] };
+const LANES = {
+  'ocean:RTM-SZX': ['RTM', 'CHN', 'BRT', 'FIN', 'GIB', 'CRT', 'SUZ', 'RED', 'BAB', 'ARB', 'LKA', 'MAL', 'SGP', 'SCS', 'SZS', 'SZX'],
+  'ocean:LAX-SZX': ['LAX', 'P3', 'P2', 'P1', 'SZX'],
+  'ocean:NYC-SZX': ['NYC', 'CB2', 'CB1', 'PANC', 'PANP', 'PP3', 'PP2', 'PP1', 'SZS', 'SZX'],
+  'ocean:SSZ-SZX': ['SSZ', 'SA1', 'CAPE', 'IO2', 'IO1', 'MAL', 'SGP', 'SCS', 'SZS', 'SZX'],
+  'ocean:RTM-SGN': ['RTM', 'CHN', 'BRT', 'FIN', 'GIB', 'CRT', 'SUZ', 'RED', 'BAB', 'ARB', 'LKA', 'MAL', 'SGP', 'SCS', 'SGN'],
+  'ocean:LAX-SGN': ['LAX', 'P3', 'P2', 'P1', 'SZS', 'SCS', 'SGN'],
+  'ocean:NYC-SGN': ['NYC', 'FIN', 'GIB', 'CRT', 'SUZ', 'RED', 'BAB', 'ARB', 'LKA', 'MAL', 'SGP', 'SCS', 'SGN'],
+  'ocean:SGN-SSZ': ['SGN', 'SCS', 'SGP', 'MAL', 'IO1', 'IO2', 'CAPE', 'SA1', 'SSZ'],
+  'ocean:MUM-RTM': ['MUM', 'ARB', 'BAB', 'RED', 'SUZ', 'CRT', 'GIB', 'FIN', 'BRT', 'CHN', 'RTM'],
+  'ocean:MUM-NYC': ['MUM', 'ARB', 'BAB', 'RED', 'SUZ', 'CRT', 'GIB', 'NYC'],
+  'ocean:LAX-MUM': ['LAX', 'P3', 'P2', 'P1', 'SZS', 'SCS', 'SGP', 'MAL', 'LKA', 'MUM'],
+  'ocean:MUM-SSZ': ['MUM', 'IO1', 'IO2', 'CAPE', 'SA1', 'SSZ'],
+  'ocean:MZO-RTM': ['MZO', 'MXP', 'PANP', 'PANC', 'CB1', 'CB2', 'BRT', 'CHN', 'RTM'],
+  'ocean:MZO-SSZ': ['MZO', 'MXP', 'PANP', 'PANC', 'CAR', 'NAT', 'BRZ', 'BRE', 'SSE', 'SSZ'],
+  'ocean:MZO-NYC': ['MZO', 'MXP', 'PANP', 'PANC', 'CB1', 'CB2', 'NYC'],
+  'ocean:RTM-SSZ': ['RTM', 'CHN', 'BRT', 'AT4', 'AT3', 'BRZ', 'BRE', 'SSE', 'SSZ'],
+  'ocean:NYC-SSZ': ['NYC', 'CB2', 'NAT', 'BRZ', 'BRE', 'SSE', 'SSZ'],
+  'ocean:LAX-SSZ': ['LAX', 'MXP', 'PANP', 'PANC', 'CAR', 'NAT', 'BRZ', 'BRE', 'SSE', 'SSZ'],
+  'rail:CKG-DUI': ['CKG', [36, 103.8], [43.8, 87.6], [44.2, 80.4], [43.2, 76.9], [51.2, 71.4], [53.2, 50.2], [52.2, 21], 'DUI'],
+};
+// Cape of Good Hope detours for Suez lanes, from the Asian or Indian end.
+const CAPE_TAIL_EU = ['CAPE', 'AT1', 'AT2', 'AT3', 'AT4', 'BRT', 'CHN', 'RTM'];
+const CAPE_ALT = {
+  'ocean:RTM-SZX': ['SZX', 'SZS', 'SCS', 'SGP', 'MAL', 'IO1', 'IO2'].concat(CAPE_TAIL_EU),
+  'ocean:RTM-SGN': ['SGN', 'SCS', 'SGP', 'MAL', 'IO1', 'IO2'].concat(CAPE_TAIL_EU),
+  'ocean:MUM-RTM': ['MUM', 'IO1', 'IO2'].concat(CAPE_TAIL_EU),
+  'ocean:MUM-NYC': ['MUM', 'IO1', 'IO2', 'CAPE', 'AT1', 'AT2', [20, -50], 'NYC'],
+  'ocean:NYC-SGN': ['SGN', 'SCS', 'SGP', 'MAL', 'IO1', 'IO2', 'CAPE', 'AT1', 'AT2', [20, -50], 'NYC'],
+};
+const pt = p => (typeof p === 'string' ? (N[p] ? [N[p].lat, N[p].lon] : W[p]) : p);
+function legPts(l) {
+  let raw = LANES[l.lane];
+  if (l.m === 'ocean' && l.canal === 'suez') { const e = FL.OCEAN.find(o => 'ocean:' + [o[0], o[1]].sort().join('-') === l.lane); if (e && l.km === e[4] && CAPE_ALT[l.lane]) raw = CAPE_ALT[l.lane]; }
+  if (!raw) return [pt(l.a), pt(l.b)];
+  let pts = raw.map(pt);
+  const first = typeof raw[0] === 'string' ? raw[0] : null;
+  if (first !== l.a) pts = pts.slice().reverse();
+  return pts;
+}
+const X = lon => (lon + 180) * 4, Y = lat => (90 - lat) * 4;
+function unwrap(pts) { const o = [pts[0].slice()]; for (let i = 1; i < pts.length; i++) { let lo = pts[i][1]; const pv = o[i - 1][1]; while (lo - pv > 180) lo -= 360; while (lo - pv < -180) lo += 360; o.push([pts[i][0], lo]); } return o; }
+function dOf(pts) {
+  const u = unwrap(pts), seg = s => u.map((p, i) => (i ? 'L' : 'M') + X(p[1] + s).toFixed(1) + ' ' + Y(p[0]).toFixed(1)).join('');
+  let d = seg(0);
+  if (Math.max(...u.map(p => p[1])) > 180) d += seg(-360);
+  if (Math.min(...u.map(p => p[1])) < -180) d += seg(360);
+  return d;
+}
+function along(pts, f) {
+  const u = unwrap(pts); let tot = 0; const ds = [];
+  for (let i = 1; i < u.length; i++) { const d = Math.hypot(u[i][0] - u[i - 1][0], u[i][1] - u[i - 1][1]); ds.push(d); tot += d; }
+  let target = f * tot;
+  for (let i = 1; i < u.length; i++) {
+    if (target <= ds[i - 1] || i === u.length - 1) { const g = ds[i - 1] ? Math.min(1, target / ds[i - 1]) : 0; let lo = u[i - 1][1] + (u[i][1] - u[i - 1][1]) * g; lo = ((lo + 540) % 360) - 180; return [u[i - 1][0] + (u[i][0] - u[i - 1][0]) * g, lo]; }
+    target -= ds[i - 1];
+  }
+  return u[u.length - 1];
+}
+const VIEWS = { world: '180 92 1140 448', americas: '196 136 420 392', eurasia: '640 100 600 260' };
+const VSCALE = { world: 1.7, americas: 1, eurasia: 1.1 };
+function mapTab() {
+  const k = VSCALE[ui.view] || 1;
+  const used = new Set();
+  S.ships.filter(s => !s.done).forEach(s => s.legs.forEach(l => used.add(l.lane)));
+  const lanes = [];
+  Object.keys(LANES).forEach(k => { if (k.startsWith('ocean')) lanes.push(`<path d="${dOf(LANES[k].map(pt))}" class="lane ocean ${used.has(k) ? 'used' : ''}"/>`); });
+  FL.RAIL.forEach(([a, b]) => { const k = 'rail:' + [a, b].sort().join('-'); lanes.push(`<path d="${dOf(LANES[k] ? LANES[k].map(pt) : [pt(a), pt(b)])}" class="lane rail ${used.has(k) ? 'used' : ''}"/>`); });
+  const active = S.ships.filter(s => !s.done);
+  const legsDrawn = [];
+  const dots = [];
+  active.forEach(sh => {
+    const p = FL.position(S, sh);
+    if (p.i < 0) return;
+    const l = sh.legs[p.i];
+    const pts = legPts(l);
+    if (l.m === 'air' || l.m === 'truck') legsDrawn.push(`<path d="${dOf(pts)}" class="lane ${l.m} used"/>`);
+    if (l.m === 'truck' && !p.waiting) {
+      const n = Math.floor(l.km / 100);
+      for (let i = 1; i < n; i++) { const q = along(pts, i / n); legsDrawn.push(`<circle cx="${X(q[1])}" cy="${Y(q[0])}" r="${1.2 * k}" class="mm"/>`); }
+    }
+    const q = along(pts, p.f);
+    dots.push(`<g class="ship" data-a="ship" data-id="${sh.id}"><circle cx="${X(q[1])}" cy="${Y(q[0])}" r="${10 * k}" class="hit"/><circle cx="${X(q[1])}" cy="${Y(q[0])}" r="${4.2 * k}" fill="${MODE_COL[l.m]}" class="dot"/></g>`);
+  });
+  const nodes = Object.entries(N).map(([id, n]) => {
+    const role = n.caps.includes('customer') ? 'cust' : n.caps.includes('factory') ? 'fac' : 'hub';
+    const dc = n.caps.includes('dc') && S.dcs[n.reg] ? '<circle r="7" class="dcring"/>' : '';
+    const dy = ['SSZ', 'DUI', 'MZO', 'MEM'].includes(id) ? 12 : -7;
+    return `<g class="node ${role}" transform="translate(${X(n.lon)},${Y(n.lat)}) scale(${k})" data-a="node" data-id="${id}">${dc}<circle r="9" class="hit"/>${role === 'fac' ? '<rect x="-3.5" y="-3.5" width="7" height="7"/>' : role === 'cust' ? '<path d="M0-4.5L4.5 0L0 4.5L-4.5 0z"/>' : '<circle r="3"/>'}<text y="${dy}">${id}</text></g>`;
+  });
+  const vb = VIEWS[ui.view] || VIEWS.world;
+  return `<div class="seg">${[['world', 'World'], ['americas', 'Americas'], ['eurasia', 'Europe and Asia']].map(([v, l]) => `<button class="${ui.view === v ? 'on' : ''}" data-a="view" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="map map-${ui.view}"><svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map of your network and shipments">
+      <rect x="0" y="0" width="1440" height="720" class="sea"/>
+      ${LAND.map(p => `<path d="${dOf(p.map(([lo, la]) => [la, lo]))}Z" class="land"/>`).join('')}
+      ${lanes.join('')}${legsDrawn.join('')}${nodes.join('')}${dots.join('')}
+    </svg></div>
+    <div class="legend">${['air', 'ocean', 'rail', 'truck'].map(m => `<span><i style="background:${MODE_COL[m]}"></i>${FL.MODES[m].n} · ${esc(FL.MODES[m].carrier)}</span>`).join('')}
+      <span><i class="sq"></i>Factory</span><span><i class="dia"></i>Customer</span><span><i class="ring"></i>Your DC</span></div>
+    <p class="muted small">Dots are shipments: tap one for details. Trucks show a mile marker every 100 km.${ui.view === 'world' ? ' Swipe the map sideways on a phone.' : ''}</p>
+    ${active.length ? '' : '<div class="card muted">Nothing is moving yet. Book an order to see it here.</div>'}`;
+}
+
+// ---------- Shipments ----------
+function shipRow(sh) {
+  const e = FL.eta(S, sh), ew = Math.floor(e / 7), p = FL.position(S, sh);
+  const ord = sh.kind === 'order' ? S.orders.find(o => o.id === sh.order) : null;
+  const l = p.i >= 0 ? sh.legs[p.i] : null;
+  const status = ord ? (ew <= ord.due ? '<span class="pos">On track</span>' : `<span class="neg">${ew - ord.due} wk late</span>`) : '<span class="muted">Stock</span>';
+  const prog = sh.legs.length ? Math.max(0, Math.min(1, (S.week * 7 - sh.dispatch) / Math.max(0.1, e - sh.dispatch))) : 1;
+  return `<button class="card shiprow" data-a="ship" data-id="${sh.id}">
+    <div class="row"><b>${ord ? 'Order #' + ord.id : 'Stock'} · ${esc(FL.CLASSES[sh.cls].n)} ${sh.t} t</b>${status}</div>
+    <div class="small">${esc(N[sh.origin].n)} → ${esc(N[sh.dest].n)} · ${esc(sh.label)}</div>
+    <div class="bar"><span style="width:${(prog * 100).toFixed(0)}%;background:${l ? MODE_COL[l.m] : 'var(--accent)'}"></span></div>
+    <div class="row small muted"><span>${l ? (p.waiting ? 'Waiting at ' + l.a : FL.MODES[l.m].n + ' ' + l.a + '→' + l.b) : ''}</span><span>ETA ${wk(ew)}${sh.affected ? ' · disrupted' : ''}</span></div>
+  </button>`;
+}
+function shipsTab() {
+  const act = S.ships.filter(s => !s.done).sort((a, b) => FL.eta(S, a) - FL.eta(S, b));
+  const done = S.orders.filter(o => o.status === 'delivered' || o.status === 'cancelled').sort((a, b) => b.id - a.id).slice(0, 12);
+  return `<h2 class="sec">Moving now (${act.length})</h2>
+    ${act.length ? `<div class="grid">${act.map(shipRow).join('')}</div>` : '<div class="card muted">No cargo in transit.</div>'}
+    <h2 class="sec">Recently closed</h2>
+    ${done.length ? `<div class="card list">${done.map(o => `<div class="row small"><span>#${o.id} ${esc(FL.CLASSES[o.cls].n)} → ${esc(N[o.dest].n)}</span><span>${o.status === 'cancelled' ? '<span class="neg">Cancelled</span>' : o.spoiled ? '<span class="neg">Spoiled</span>' : o.late ? `<span class="neg">${o.late} wk late</span>` : '<span class="pos">On time</span>'} <span class="muted">${money((o.rev || 0) - (o.pen || 0))}</span></span></div>`).join('')}</div>` : '<div class="card muted">Nothing delivered yet.</div>'}`;
+}
+function shipSheet(id) {
+  const sh = S.ships.find(s => s.id === id); if (!sh) return '<p>Shipment not found.</p>';
+  const now = S.week * 7, ord = sh.kind === 'order' ? S.orders.find(o => o.id === sh.order) : null;
+  const e = FL.eta(S, sh);
+  return `<h3>${ord ? 'Order #' + ord.id : 'Stock transfer'} · ${esc(FL.CLASSES[sh.cls].n)} ${sh.t} t</h3>
+    <p>${esc(N[sh.origin].n)} → ${esc(N[sh.dest].n)} by ${esc(sh.label)}. Booked ${wk(sh.week)} for ${money(sh.cost)}.</p>
+    <div class="facts"><div><span class="muted small">ETA</span><b>${sh.done ? 'Delivered' : wk(Math.floor(e / 7))}</b><span class="small muted">day ${Math.floor(e - sh.dispatch)} of the trip</span></div>
+    ${ord ? `<div><span class="muted small">Due</span><b>${wk(ord.due)}</b></div>` : ''}<div><span class="muted small">CO₂</span><b>${tonnes(sh.co2)}</b></div></div>
+    <ol class="timeline">${sh.legs.map(l => {
+      const st = l.end <= now ? 'done' : l.start <= now ? 'now' : '';
+      const hid = l.start > now ? l.risk : 0;
+      const delay = (l.delay || 0) + (l.start <= now ? l.risk : 0);
+      return `<li class="${st}"><span class="leg" style="--c:${MODE_COL[l.m]}">${FL.MODES[l.m].n}</span> <b>${esc(N[l.a].n)} → ${esc(N[l.b].n)}</b>
+        <div class="small muted">${Math.round(l.km).toLocaleString('en-US')} km · ${esc(FL.MODES[l.m].carrier)}${l.via === 'block' ? ' · block space' : l.via === 'fleet' ? ' · dedicated fleet' : ''}${l.express ? ' · Express' : ''} · days ${(l.start - sh.dispatch).toFixed(1)}–${(l.end - hid - sh.dispatch).toFixed(1)}${delay > 0.05 ? ` <span class="neg">(+${delay.toFixed(1)} d delay)</span>` : ''}</div></li>`;
+    }).join('')}</ol>`;
+}
+
+// ---------- Network ----------
+function starsHtml(v) { const f = Math.round(v * 2) / 2; let h = ''; for (let i = 1; i <= 5; i++) h += `<span class="star ${f >= i ? 'on' : f >= i - 0.5 ? 'half' : ''}">★</span>`; return `<span class="stars" aria-label="${v.toFixed(1)} of 5 stars">${h}</span> <span class="small muted">${v.toFixed(1)}</span>`; }
+function capRow(m) {
+  const cap = FL.spotCap(S, m), u = S.used[m];
+  const fz = FL.mods(S, 'cyber').find(x => x.mode === m && !x.backup);
+  return `<div class="cap"><span class="small">${FL.MODES[m].n}</span><div class="bar"><span style="width:${Math.min(100, u / cap * 100)}%;background:${MODE_COL[m]}"></span></div><span class="small num">${fz ? 'frozen' : Math.round(u) + '/' + cap + ' t'}</span></div>`;
+}
+function networkTab() {
+  const C = S.carriers, js = C.jet, mm = C.mm;
+  const dcCards = Object.keys(FL.DCS).map(reg => {
+    const id = FL.DCS[reg], dc = S.dcs[reg];
+    const relevant = FL.classesOf(S).some(c => FL.CLASSES[c].dc && FL.destsFor(S, c).some(d => N[d].reg === reg));
+    if (!relevant) return '';
+    if (!dc) return `<div class="card"><div class="row"><b>${esc(N[id].n)} DC</b><span class="muted small">${esc(FL.REGIONS[reg])}</span></div>
+      <p class="small">Lease a distribution centre for $4k a week and hold buffer stock close to customers.</p>
+      <button class="btn" data-a="opendc" data-r="${reg}">Lease ${esc(N[id].n)} DC</button></div>`;
+    const stock = Object.entries(dc.stock).filter(([, v]) => v > 0);
+    const inbound = S.ships.filter(s => !s.done && s.kind === 'stock' && s.reg === reg).reduce((a, s) => a + s.t, 0);
+    return `<div class="card"><div class="row"><b>${esc(N[id].n)} DC</b><span class="muted small">${esc(FL.REGIONS[reg])} · since ${wk(dc.opened)}</span></div>
+      <div class="small">${stock.length ? stock.map(([c, v]) => `${esc(FL.CLASSES[c].n)} <b>${Math.round(v)} t</b>`).join(' · ') : 'No stock on hand'}${inbound ? ` · <span class="muted">${inbound} t inbound</span>` : ''}</div>
+      <button class="btn" data-a="sheet" data-s="stock" data-r="${reg}">Send stock</button></div>`;
+  }).join('');
+  return `<h2 class="sec">Featured carriers</h2>
+    <div class="card carrier"><div class="row"><b>Jet Stream</b><span class="leg" style="--c:var(--air)">Air</span></div>
+      <div>${starsHtml(js.stars)}</div>
+      <p class="small">Block space: air legs inside your weekly block pay handling only. You pay ${money(FL.FEES.block)} per tonne of block every week, used or not.${js.stars >= 4 ? ' <b>4-star partner:</b> 50% more spot capacity and flights through typhoons.' : ''}${js.stars <= 2 ? ' <span class="neg">Rating 2 or below: prices +15%.</span>' : ''}</p>
+      <div class="stepper"><button class="btn" data-a="contract" data-c="jet" data-d="-10" aria-label="Less block space">−</button><span><b>${js.block} t</b>/week · ${Math.round(S.used.block)} t used</span><button class="btn" data-a="contract" data-c="jet" data-d="10" aria-label="More block space">+</button></div>
+    </div>
+    <div class="card carrier"><div class="row"><b>Mile Markers Freight</b><span class="leg" style="--c:var(--truck)">Truck</span></div>
+      <div>${starsHtml(mm.stars)}</div>
+      <p class="small">Dedicated fleet: each trailer covers 20 t of truck legs a week at no haul charge, for ${money(FL.FEES.trailer)} a week, and is immune to driver shortages. Busy fleets earn backhaul credits.${mm.stars >= 4 ? ' <b>4-star partner:</b> full spot capacity in driver shortages.' : ''}${mm.stars <= 2 ? ' <span class="neg">Rating 2 or below: prices +15%.</span>' : ''}</p>
+      <div class="stepper"><button class="btn" data-a="contract" data-c="mm" data-d="-1" aria-label="Fewer trailers">−</button><span><b>${mm.trailers} trailer${mm.trailers === 1 ? '' : 's'}</b> · ${Math.round(S.used.ded)}/${mm.trailers * 20} t used</span><button class="btn" data-a="contract" data-c="mm" data-d="1" aria-label="More trailers">+</button></div>
+    </div>
+    <p class="muted small">Ratings rise when you use your contracts and pay on time, and fall when you cut contracts or run out of cash.</p>
+    <h2 class="sec">Spot capacity this week</h2>
+    <div class="card">${['air', 'ocean', 'rail', 'truck'].map(capRow).join('')}
+      <p class="muted small">Ocean: ${esc(FL.MODES.ocean.carrier)} · Rail: ${esc(FL.MODES.rail.carrier)}</p></div>
+    <h2 class="sec">Distribution centres</h2>
+    ${dcCards || '<div class="card muted">No cargo in this scenario can be stocked.</div>'}`;
+}
+
+// ---------- Score ----------
+function scoreTab() {
+  const k = FL.kpis(S), Wt = S.weights;
+  const rows = Object.keys(FL.KPI_NAMES).map(key => `<div class="kpi"><div class="row"><span>${FL.KPI_NAMES[key]} <span class="muted small">${Wt[key]}%</span></span><b>${k[key]}</b></div><div class="bar"><span style="width:${k[key]}%;background:${k[key] >= 70 ? 'var(--pos)' : k[key] >= 45 ? 'var(--warn)' : 'var(--neg)'}"></span></div></div>`).join('');
+  const r = k.raw;
+  const hist = S.hist.slice(-26);
+  let spark = '';
+  if (hist.length > 1) {
+    const vals = hist.map(h => h.cash), mn = Math.min(...vals, 0), mx = Math.max(...vals, 1);
+    const pts = vals.map((v, i) => `${(i / (vals.length - 1) * 300).toFixed(1)},${(70 - (v - mn) / (mx - mn) * 64).toFixed(1)}`).join(' ');
+    spark = `<svg viewBox="0 0 300 74" class="spark" role="img" aria-label="Cash by week"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>`;
+  }
+  return `<div class="card scorebig"><span class="muted small">Weighted score</span><b>${k.score}</b><span class="muted small">out of 100</span></div>
+    <div class="card">${rows}
+      <p class="muted small">On time: ${Math.round(r.otifPct * 100)}% of ${r.n} closed orders · Cost is ${Math.round(r.ratio * 100)}% of what customers pay · CO₂ is ${r.cr.toFixed(2)}× the cheapest on-time route · ${S.st.aff ? `${S.st.affOk} of ${S.st.aff} disrupted shipments still on time` : 'No disrupted shipments yet'}.</p></div>
+    ${spark ? `<div class="card"><div class="row"><b>Cash</b><span class="muted small">last ${hist.length} weeks</span></div>${spark}</div>` : ''}
+    ${S.reviews.length ? `<h2 class="sec">Stakeholder reviews</h2>${S.reviews.map(rv => `<div class="card"><b>Quarter ${rv.q}</b>${rv.items.map(i => `<div class="row small"><span>${i.who} <b>${i.g}</b></span><span class="muted">${esc(i.fx)}</span></div>`).join('')}</div>`).join('')}` : ''}
+    <h2 class="sec">Decision log</h2>
+    <div class="card list log">${S.log.slice(-40).reverse().map(l => `<div class="small"><span class="muted">W${l.w}</span> ${esc(l.msg)}${l.amt ? ` <span class="${l.amt < 0 ? 'neg' : 'pos'}">${money(l.amt)}</span>` : ''}</div>`).join('') || '<span class="muted">No decisions yet.</span>'}</div>
+    <div class="row gap">${framed ? '' : '<button class="btn" data-a="export">Download log (CSV)</button>'}<button class="btn" data-a="copylog">Copy log (CSV)</button></div>`;
+}
+
+// ---------- Settings ----------
+function settingsSheet() {
+  const sc = FL.scenario(S);
+  return `<h3>Settings and facilitator controls</h3>
+    <p class="muted small">Scenario ${sc.id}: ${esc(sc.name)} · team code ${S.seed}</p>
+    <h4>KPI weights</h4>
+    <div class="form">${Object.keys(FL.KPI_NAMES).map(k => `<label>${FL.KPI_NAMES[k]}<input type="number" min="0" max="100" step="5" value="${S.weights[k]}" data-c="weight" data-k="${k}"></label>`).join('')}</div>
+    <p class="muted small">Weights are relative; the score rescales them to 100. Change them between rounds to show how priorities change behaviour.</p>
+    <h4>Disruptions</h4>
+    <div class="form"><label>Chance per week<select data-c="freq">${[0, 0.15, 0.3, 0.5, 0.8].map(f => `<option value="${f}" ${Math.abs(S.freq - f) < 1e-9 ? 'selected' : ''}>${Math.round(f * 100)}%</option>`).join('')}${[0, 0.15, 0.3, 0.5, 0.8].some(f => Math.abs(S.freq - f) < 1e-9) ? '' : `<option selected value="${S.freq}">${Math.round(S.freq * 100)}%</option>`}</select></label>
+    <label>Trigger next week<select data-c="queue"><option value="">None</option>${FL.ALL_EVENTS.map(e => `<option value="${e}" ${S.queued === e ? 'selected' : ''}>${esc(FL.EVENTS[e].title)}</option>`).join('')}</select></label></div>
+    <h4>Game</h4>
+    <div class="row gap wrap"><button class="btn" data-a="sheet" data-s="help">How to play</button>${framed ? '<button class="btn" data-a="copylog">Copy decision log</button>' : '<button class="btn" data-a="export">Download decision log</button>'}<button class="btn danger" data-a="menu">Quit to menu</button></div>
+    <p class="muted small">The game saves on this device after every action.</p>`;
+}
+function helpSheet() {
+  return `<h3>How to play</h3>
+  <ol class="help">
+    <li><b>Orders arrive every week.</b> Each pays a set amount on delivery. Book a route before the due week runs out.</li>
+    <li><b>Pick a route.</b> Air (Jet Stream) is fast and costly; ocean is cheap and slow; rail sits in between; Mile Markers Freight trucks do the first and last mile. Profit = what the customer pays, minus late penalties, minus the route cost. A late delivery is only paid at the price of the slower service you actually gave.</li>
+    <li><b>End the week.</b> Cargo moves, deliveries pay out, and late orders lose a share of their value per week. Fresh produce and pharmaceuticals spoil if they take too long.</li>
+    <li><b>Handle disruptions.</b> Cards offer 2 responses with a visible cost and a hidden risk.</li>
+    <li><b>Build resilience.</b> Contracts with Jet Stream and Mile Markers Freight, and stock in distribution centres, cost money every week but help when things break.</li>
+    <li><b>Every 13 weeks</b> the CFO, customers, board and CEO grade you and grant a bonus or impose a constraint.</li>
+    <li><b>Score</b> = on-time in-full 30%, landed cost 25%, carbon 15%, inventory health 15%, resilience 15%. If cash goes below zero at the end of a week, the game ends.</li>
+  </ol>
+  <p class="small"><b>Jet-to-Door:</b> a truck that meets a Jet Stream flight loses no handover time. <b>Tailwind:</b> eastbound long-haul flights land half a day sooner.</p>`;
+}
+
+// ---------- Modals ----------
+function eventModal() {
+  const e = S.event, E = FL.EVENTS[e.k];
+  return `<div class="modal"><div class="mcard">
+    <span class="chip warn">Disruption · ${wk(S.week)}</span>
+    <h3>${esc(E.title)}</h3><p>${esc(E.desc(e))}</p>
+    ${E.modes.length ? `<div class="tags">${E.modes.map(m => `<span class="leg" style="--c:${MODE_COL[m]}">${FL.MODES[m].n}</span>`).join('')}</div>` : ''}
+    ${E.options.map((o, i) => `<button class="card choice" data-a="choose" data-i="${i}"><b>${esc(o.l)}</b><span class="small">${esc(o.d)}</span></button>`).join('')}
+  </div></div>`;
+}
+function reviewModal() {
+  const r = S.review;
+  return `<div class="modal"><div class="mcard">
+    <span class="chip">Quarter ${r.q} review</span><h3>Your stakeholders report back</h3>
+    ${r.items.map(i => `<div class="rv"><span class="grade g${i.g}">${i.g}</span><div><b>${i.who}</b> <span class="muted small">${FL.KPI_NAMES[i.kpi]} ${r.k[i.kpi]}</span><div class="small">${esc(i.fx)}</div></div></div>`).join('')}
+    <button class="btn primary full" data-a="closereview">Back to work</button></div></div>`;
+}
+const DEBRIEF = [
+  'Which single decision had the biggest effect on your score, and would you make it again?',
+  'Where did you trade cost for resilience, and was it worth it?',
+  'How did your team decide when priorities disagreed?',
+  'Which signals did you ignore before a disruption hit?',
+  'What one practice from the game would you bring into your real supply chain?',
+];
+function endModal() {
+  const k = FL.kpis(S), sc = FL.scenario(S), b = bests();
+  const best = b[sc.id];
+  return `<div class="modal"><div class="mcard">
+    <span class="chip ${S.over === 'bankrupt' ? 'warn' : ''}">${S.over === 'bankrupt' ? 'Out of cash' : 'Scenario complete'}</span>
+    <h3>${esc(sc.name)}</h3>
+    <div class="scorebig"><b>${k.score}</b><span class="muted small">final score${best != null ? ' · best ' + best : ''}</span></div>
+    ${Object.keys(FL.KPI_NAMES).map(key => `<div class="row small"><span>${FL.KPI_NAMES[key]}</span><b>${k[key]}</b></div>`).join('')}
+    <div class="row small"><span>Cash</span><b>${money(S.cash)}</b></div>
+    <h4>Debrief</h4><ol class="help">${DEBRIEF.map(q => `<li>${esc(q)}</li>`).join('')}</ol>
+    <div class="row gap wrap">${framed ? '<button class="btn" data-a="copylog">Copy log</button>' : '<button class="btn" data-a="export">Download log</button>'}<button class="btn" data-a="close-end">View final state</button><button class="btn" data-a="again">Play again</button><button class="btn primary" data-a="menu">Menu</button></div>
+  </div></div>`;
+}
+
+// ---------- Render ----------
+function sheetHtml() {
+  const s = ui.sheet; if (!s) return '';
+  let body = '';
+  if (s.type === 'book') body = bookSheet(s.id);
+  else if (s.type === 'stock') body = stockSheet(s);
+  else if (s.type === 'settings') body = settingsSheet();
+  else if (s.type === 'ship') body = shipSheet(s.id);
+  else if (s.type === 'help') body = helpSheet();
+  else if (s.type === 'node') body = nodeSheet(s.id);
+  return `<div class="sheet-bg" data-a="closesheet"></div><div class="sheet" role="dialog" aria-modal="true"><button class="x" data-a="closesheet" aria-label="Close">×</button>${body}</div>`;
+}
+function nodeSheet(id) {
+  const n = N[id];
+  const caps = { factory: 'Factory', port: 'Sea port', air: 'Airport (Jet Stream)', rail: 'Rail terminal', customer: 'Customer', dc: 'Distribution centre site' };
+  const here = S.ships.filter(s => !s.done && s.legs.some(l => l.a === id || l.b === id)).length;
+  return `<h3>${esc(n.n)} <span class="muted small">${id} · ${esc(n.c)}</span></h3>
+    <div class="tags">${n.caps.map(c => `<span class="chip">${caps[c]}</span>`).join('')}</div>
+    ${n.cust ? `<p>${esc(n.cust)}</p>` : ''}<p class="small muted">${here} active shipment${here === 1 ? '' : 's'} route through here.</p>`;
+}
+function render() {
+  if (!S) { app.innerHTML = startScreen(); return; }
+  let main = '';
+  if (ui.tab === 'orders') main = ordersTab();
+  else if (ui.tab === 'map') main = mapTab();
+  else if (ui.tab === 'ships') main = shipsTab();
+  else if (ui.tab === 'network') main = networkTab();
+  else main = scoreTab();
+  let overlay = '';
+  if (S.over && !ui.endClosed) overlay = endModal();
+  else if (S.event) overlay = eventModal();
+  else if (S.review && !ui.reviewSeen) overlay = reviewModal();
+  else overlay = sheetHtml();
+  const scrollY = window.scrollY, sheetEl = document.querySelector('.sheet'), sheetY = sheetEl ? sheetEl.scrollTop : 0, sheetKey = ui.sheet ? ui.sheet.type + (ui.sheet.id || ui.sheet.reg || '') : '';
+  app.innerHTML = header() + `<main>${main}</main>` + footer() + tabbar() + overlay + (ui.toast ? `<div class="toast ${overlay.startsWith('<div class="modal') ? 'top' : ''}" role="status">${esc(ui.toast)}</div>` : '');
+  window.scrollTo(0, scrollY);
+  const ns = document.querySelector('.sheet');
+  if (ns && sheetKey && sheetKey === ui._lastSheetKey) ns.scrollTop = sheetY;
+  ui._lastSheetKey = sheetKey;
+}
+function startGame(id, seedStr) {
+  let seed = parseInt(seedStr, 10);
+  if (!seed || seed < 1) seed = 1 + Math.floor(Math.random() * 999999);
+  S = FL.newGame(id, seed);
+  Object.assign(ui, { tab: 'orders', sheet: null, express: false, coachOff: {}, endClosed: false, reviewSeen: false });
+  save(); window.scrollTo(0, 0); render();
+}
+function finishIfOver() {
+  if (!S.over) return;
+  const b = bests(), k = FL.kpis(S);
+  if (S.over === 'done' && (b[S.scn] == null || k.score > b[S.scn])) { b[S.scn] = k.score; store.set(BEST, JSON.stringify(b)); }
+}
+function download(name, text) {
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    toast('Decision log downloaded.');
+  } catch (e) { toast('Download is blocked here. Use Copy log instead.'); }
+}
+
+const actions = {
+  start: d => startGame(+d.id, ui.seed),
+  continue: () => { S = loadSave(); Object.assign(ui, { tab: 'orders', sheet: null, endClosed: false, reviewSeen: false }); render(); },
+  tab: d => { ui.tab = d.t; ui.sheet = null; window.scrollTo(0, 0); render(); },
+  sheet: d => { ui.sheet = { type: d.s, reg: d.r, cls: null, origin: null, t: 30 }; render(); },
+  closesheet: () => { ui.sheet = null; render(); },
+  book: d => { ui.sheet = { type: 'book', id: +d.id }; ui.express = false; render(); },
+  dobook: d => {
+    const r = FL.book(S, +d.id, d.k, { express: ui.express });
+    if (!r.ok) { toast(r.why); render(); return; }
+    ui.sheet = null; toast(`Booked: ETA ${wk(Math.floor(FL.eta(S, r.ship) / 7))}.`); save(); render();
+  },
+  dostock: d => {
+    const s = ui.sheet;
+    const r = FL.bookStock(S, s.reg, s.cls, s.origin, s.t, d.k, {});
+    if (!r.ok) { toast(r.why); render(); return; }
+    ui.sheet = null; toast(`Stock on the way: ETA ${wk(Math.floor(FL.eta(S, r.ship) / 7))}.`); save(); render();
+  },
+  ship: d => { ui.sheet = { type: 'ship', id: +d.id }; render(); },
+  node: d => { ui.sheet = { type: 'node', id: d.id }; render(); },
+  view: d => { ui.view = d.v; render(); },
+  opendc: d => { FL.openDC(S, d.r); save(); render(); },
+  contract: d => {
+    const c = S.carriers[d.c], cur = d.c === 'jet' ? c.block : c.trailers;
+    const r = FL.setContract(S, d.c, cur + (+d.d));
+    if (!r.ok) toast(r.why);
+    save(); render();
+  },
+  choose: d => { const msg = FL.chooseEvent(S, +d.i); if (msg) toast(msg); save(); render(); },
+  closereview: () => { ui.reviewSeen = true; render(); },
+  coachoff: () => { ui.coachOff[S.week] = true; render(); },
+  end: () => {
+    const r = FL.endWeek(S);
+    if (r && !r.ok) { toast(r.why); render(); return; }
+    ui.reviewSeen = false; ui.sheet = null; ui.express = false;
+    finishIfOver(); save();
+    const delivered = S.log.filter(l => l.kind === 'deliver' && l.w === S.week).length;
+    if (!S.over) toast(`${wk(S.week)} begins. ${delivered ? delivered + ' order' + (delivered > 1 ? 's' : '') + ' delivered last week.' : ''}`);
+    window.scrollTo(0, 0); render();
+  },
+  export: () => download(`freightline-${S.scn}-${S.seed}-log.csv`, FL.logCSV(S)),
+  copylog: () => {
+    const t = FL.logCSV(S);
+    try { navigator.clipboard.writeText(t).then(() => { toast('Log copied.'); render(); }, () => { toast('Copy is blocked here.'); render(); }); }
+    catch (e) { toast('Copy is blocked here.'); render(); }
+  },
+  menu: () => { if (S && !S.over) save(); else store.del(KEY); S = null; ui.sheet = null; render(); },
+  again: () => { const id = S.scn; store.del(KEY); startGame(id, ''); },
+  'close-end': () => { ui.endClosed = true; render(); },
+};
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled) return;
+  const fn = actions[b.dataset.a];
+  if (fn) { e.preventDefault(); fn(b.dataset, b); }
+});
+app.addEventListener('change', e => {
+  const t = e.target, c = t.dataset && t.dataset.c;
+  if (!c) return;
+  if (c === 'seed') { ui.seed = t.value.replace(/\D/g, ''); return; }
+  if (c === 'express') ui.express = t.checked;
+  if (c === 'stock-cls') { ui.sheet.cls = t.value; ui.sheet.origin = null; }
+  if (c === 'stock-origin') ui.sheet.origin = t.value;
+  if (c === 'stock-t') ui.sheet.t = +t.value;
+  if (c === 'weight') { S.weights[t.dataset.k] = Math.max(0, Math.min(100, +t.value || 0)); save(); }
+  if (c === 'freq') { S.freq = +t.value; save(); }
+  if (c === 'queue') { S.queued = t.value || null; save(); }
+  render();
+});
+app.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.c === 'seed') ui.seed = e.target.value.replace(/\D/g, ''); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.sheet) { ui.sheet = null; render(); } });
+render();
+})();
+</script>
+</body>
+</html>
